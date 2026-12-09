@@ -17,13 +17,15 @@ function getInitialTheme(): Theme {
 }
 
 export function ThemeProvider({ children }: { children: React.ReactNode }) {
-  const [theme, setTheme] = useState<Theme>(getInitialTheme);
+  // Lần render đầu phải trùng với HTML do server dựng (luôn 'dark'); nếu đọc data-theme ngay trong useState,
+  // client hydrate với 'light' còn server đã render 'dark' → React không vá lại style inline, giao diện lẫn hai theme.
+  const [theme, setTheme] = useState<Theme>('dark');
   const [mounted, setMounted] = useState(false);
 
   useEffect(() => {
     setMounted(true);
     const saved = localStorage.getItem('ziwei-theme') as Theme | null;
-    if (saved === 'light' || saved === 'dark') setTheme(saved);
+    setTheme(saved === 'light' || saved === 'dark' ? saved : getInitialTheme());
   }, []);
 
   useEffect(() => {
