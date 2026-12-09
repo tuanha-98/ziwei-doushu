@@ -2,6 +2,7 @@
 import { motion } from 'framer-motion';
 import { STEMS, SI_HUA_TABLE } from '@/lib/ziwei/constants';
 import type { ZiweiChart } from '@/lib/ziwei/types';
+import { STEMS_VI, starName, sihuaName } from '@/lib/i18n/vi';
 
 export type TimeView = 'mingpan' | 'daxian' | 'liunian';
 
@@ -55,7 +56,7 @@ export default function TimeNav({
       if (!dxPalace) return null;
       const stemIndex = dxPalace.stem;
       return {
-        stemName: STEMS[stemIndex],
+        stemName: STEMS_VI[stemIndex] ?? STEMS[stemIndex],
         overlay: buildSiHuaOverlay(stemIndex),
       };
     }
@@ -63,7 +64,7 @@ export default function TimeNav({
     if (view === 'liunian') {
       const stemIndex = getYearStemIndex(liunianYear);
       return {
-        stemName: STEMS[stemIndex],
+        stemName: STEMS_VI[stemIndex] ?? STEMS[stemIndex],
         overlay: buildSiHuaOverlay(stemIndex),
       };
     }
@@ -85,7 +86,7 @@ export default function TimeNav({
           active={view === 'mingpan'}
           onClick={() => onViewChange('mingpan')}
         >
-          本命
+          Bản mệnh
         </TabButton>
 
         {/* 大限 */}
@@ -93,7 +94,7 @@ export default function TimeNav({
           active={view === 'daxian'}
           onClick={() => onViewChange('daxian')}
         >
-          {currentDx ? `大限 ${currentDx.startAge}–${currentDx.endAge}` : '大限'}
+          {currentDx ? `Đại hạn ${currentDx.startAge}–${currentDx.endAge}` : 'Đại hạn'}
         </TabButton>
 
         {/* 流年 — 含年份切换 */}
@@ -113,12 +114,14 @@ export default function TimeNav({
             className="text-[10px] font-medium flex-1 text-center"
             style={{ color: view === 'liunian' ? 'var(--t-gold)' : 'var(--t-faint)' }}
           >
-            流年
+            Lưu niên
           </button>
           {/* 年份 +/- */}
           <div className="flex items-center gap-0.5">
             <button
               onClick={e => { e.stopPropagation(); onYearChange(liunianYear - 1); if (view !== 'liunian') onViewChange('liunian'); }}
+              aria-label="Năm trước"
+              title="Năm trước"
               className="text-[9px] w-4 h-4 flex items-center justify-center rounded"
               style={{ color: 'var(--t-faint)' }}
             >
@@ -133,6 +136,8 @@ export default function TimeNav({
             </span>
             <button
               onClick={e => { e.stopPropagation(); onYearChange(liunianYear + 1); if (view !== 'liunian') onViewChange('liunian'); }}
+              aria-label="Năm sau"
+              title="Năm sau"
               className="text-[9px] w-4 h-4 flex items-center justify-center rounded"
               style={{ color: 'var(--t-faint)' }}
             >
@@ -151,14 +156,14 @@ export default function TimeNav({
           className="flex items-center gap-2 mt-1.5 px-1 flex-wrap"
         >
           <span className="text-[9px]" style={{ color: 'var(--t-faint)' }}>
-            {view === 'daxian' ? '大限' : `${liunianYear}`}·{overlayInfo.stemName}年四化：
+            Tứ hóa {view === 'daxian' ? 'Đại hạn' : `năm ${liunianYear}`} (can {overlayInfo.stemName}):
           </span>
           {(['禄', '权', '科', '忌'] as const).map(sh => {
-            const starName = Object.keys(overlayInfo.overlay).find(k => overlayInfo.overlay[k] === sh);
-            if (!starName) return null;
+            const star = Object.keys(overlayInfo.overlay).find(k => overlayInfo.overlay[k] === sh);
+            if (!star) return null;
             return (
               <span key={sh} className="text-[9px] font-medium" style={{ color: SIHUA_COLORS[sh] }}>
-                {starName}化{sh}
+                {starName(star)} hóa {sihuaName(sh)}
               </span>
             );
           })}

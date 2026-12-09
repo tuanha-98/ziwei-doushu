@@ -10,7 +10,7 @@ assert.ok(start >= 0 && end > start);
 const body = `export function makeRun(ctx) {
   const {chartA,chartB,formA,formB,generateChart,formToBirthInfo,setFormError,
     setAnalyzing,setAnalysis,setAnalysisError,setChartA,setChartB,fetch,
-    setApiMissing,analysisRef} = ctx;
+    analysisRef} = ctx;
   const useCallback = (fn) => fn;
   ${source.slice(start, end)}
   return runAnalysis;
@@ -23,19 +23,20 @@ const noop = () => {};
 const form = { year: '1990', month: '1', day: '1', gender: 'male', clockHour: '8', clockMinute: '0' };
 async function consume(chunks: Uint8Array[]) {
   let text = '';
-  let failed = false;
+  // setAnalysisError nhận null khi không lỗi, hoặc loại lỗi ('missing-api' | 'missing-key' | 'other').
+  let failed: string | null = null;
   await moduleExports.makeRun({
     chartA: {}, chartB: {}, formA: form, formB: form,
     generateChart: async () => ({}), formToBirthInfo: () => ({}),
     setChartA: noop, setChartB: noop, setFormError: noop, setAnalyzing: noop,
     setAnalysis: (value: string) => { text = value; },
-    setAnalysisError: (value: boolean) => { failed = value; },
-    setApiMissing: noop, analysisRef: { current: null },
+    setAnalysisError: (value: string | null) => { failed = value; },
+    analysisRef: { current: null },
     fetch: async () => ({ status: 200, ok: true, body: new ReadableStream({
       start(controller) { for (const chunk of chunks) controller.enqueue(chunk); controller.close(); },
     }) }),
   })();
-  assert.equal(failed, false);
+  assert.equal(failed, null);
   return text;
 }
 async function main() {

@@ -1,13 +1,31 @@
 import type { BirthFormState } from '@/components/BirthForm';
 import type { BirthInfo } from './types';
 import { calculateTrueSolarTime, resolveZiweiDayOffset, shiftGregorianDate } from './true-solar-time';
+import { isVnProvince, vnUtcOffsetMinutes } from './cities-vn';
 
 function isValidLongitude(longitude: number): boolean {
   return longitude >= -180 && longitude <= 180;
 }
 
-/** 表单预览和提交共用：北京时间 + 经度修正 + 出生日期对应的均时差。 */
-export function formToTrueSolarTime(form: Pick<BirthFormState, 'year' | 'month' | 'day' | 'clockHour' | 'clockMinute' | 'province' | 'longitude'>) {
+type SolarFormFields = Pick<BirthFormState, 'year' | 'month' | 'day' | 'clockHour' | 'clockMinute' | 'province' | 'longitude'>
+  & Partial<Pick<BirthFormState, 'utcOffset'>>;
+
+/**
+ * Múi giờ của giờ đồng hồ người dùng nhập (phút, đông dương).
+ * Ưu tiên lựa chọn thủ công; nơi sinh ở Việt Nam thì tự suy theo múi giờ lịch sử;
+ * còn lại để undefined → engine giữ mặc định UTC+8 như bản gốc.
+ */
+export function resolveFormUtcOffset(form: SolarFormFields): number | undefined {
+  const manual = form.utcOffset ? parseInt(form.utcOffset) : NaN;
+  if (Number.isFinite(manual)) return manual;
+  if (isVnProvince(form.province)) {
+    return vnUtcOffsetMinutes(form.province, parseInt(form.year) || 0, parseInt(form.month) || 0, parseInt(form.day) || 0);
+  }
+  return undefined;
+}
+
+/** 表单预览和提交共用：钟表时间 + 经度修正 + 出生日期对应的均时差（时区默认东八区，越南出生地按当地历史时区）。 */
+export function formToTrueSolarTime(form: SolarFormFields) {
   return calculateTrueSolarTime({
     year: parseInt(form.year) || 0,
     month: parseInt(form.month) || 0,
@@ -15,6 +33,7 @@ export function formToTrueSolarTime(form: Pick<BirthFormState, 'year' | 'month' 
     clockHour: parseInt(form.clockHour) || 0,
     clockMinute: parseInt(form.clockMinute) || 0,
     longitude: form.province ? form.longitude : undefined,
+    utcOffsetMinutes: resolveFormUtcOffset(form),
   });
 }
 
@@ -68,6 +87,7 @@ export function formToSearchParams(form: BirthFormState): URLSearchParams {
   if (form.province) p.set('p', form.province);
   if (form.city) p.set('c', form.city);
   if (form.longitude !== 120 && isValidLongitude(form.longitude)) p.set('lo', String(form.longitude));
+  if (form.utcOffset) p.set('tz', form.utcOffset);
   p.set('g', form.gender === 'male' ? 'm' : 'f');
   return p;
 }
@@ -91,6 +111,7 @@ export function searchParamsToForm(params: URLSearchParams): Partial<BirthFormSt
     province: params.get('p') || '',
     city: params.get('c') || '',
     longitude: isValidLongitude(longitude) ? longitude : 120,
+    utcOffset: /^-?\d{1,4}$/.test(params.get('tz') ?? '') ? params.get('tz')! : '',
     gender: params.get('g') === 'f' ? 'female' : 'male',
   };
 }

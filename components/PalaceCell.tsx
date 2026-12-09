@@ -1,7 +1,7 @@
 'use client';
 import { motion } from 'framer-motion';
 import type { Palace, Star } from '@/lib/ziwei/types';
-import { STEMS, BRANCHES } from '@/lib/ziwei/constants';
+import { starName, palaceName, sihuaName, brightnessName, ganzhi as ganzhiVi } from '@/lib/i18n/vi';
 import clsx from 'clsx';
 
 interface ShierShenDisplay {
@@ -33,6 +33,14 @@ const SIHUA_STYLES: Record<string, string> = {
   '忌': 'text-red-400 bg-red-500/10 border-red-500/30',
 };
 
+/** Viết tắt độ sáng kiểu lá số Việt: (M) Miếu, (V) Vượng, (Đ) Đắc… — tooltip hiện đủ chữ. */
+const BRIGHTNESS_ABBR: Record<string, string> = {
+  '庙': 'M', '旺': 'V', '得': 'Đ', '利': 'L', '平': 'B', '不': 'Bt', '闲': 'N', '陷': 'H', '地': 'Đa',
+};
+
+/** Tên cung trong engine có hậu tố 宫 (兄弟宫…); bỏ đi để tra bảng Hán-Việt. */
+const palaceVi = (zh: string) => palaceName(zh.replace(/宫$/, ''));
+
 const SiHuaBadge = ({
   siHua,
   overlay,
@@ -47,15 +55,16 @@ const SiHuaBadge = ({
   return (
     <span
       className={clsx(
-        'inline-flex items-center text-[8px] px-1 rounded-full border leading-none py-px font-bold ml-1 flex-shrink-0',
+        'inline-flex items-center text-[8px] px-1 rounded-full border leading-none py-px font-bold ml-0.5 flex-shrink-0 whitespace-nowrap',
         SIHUA_STYLES[siHua],
         overlay && 'border-dashed opacity-80',
         onClick && 'cursor-pointer hover:opacity-100',
       )}
       onClick={onClick}
+      title={`${overlay && label ? `${label} ` : ''}Hóa ${sihuaName(siHua)}`}
     >
-      {overlay && label && <span className="mr-px opacity-70">{label}</span>}
-      {siHua}
+      {overlay && label && <span className="mr-0.5 opacity-70">{label}</span>}
+      {sihuaName(siHua)}
     </span>
   );
 };
@@ -65,7 +74,7 @@ export default function PalaceCell({
   overlayStarSiHua, overlayLabel, onSiHuaClick, shierShen,
 }: PalaceCellProps) {
   const { branch, stem, name, stars, daXianAge, isCurrentDaXian, isMingGong, isShenGong } = palace;
-  const ganzhi = `${STEMS[stem]}${BRANCHES[branch]}`;
+  const ganzhi = ganzhiVi(stem, branch);
 
   const majorStars = stars.filter(s => s.type === 'major');
   const luckyStars = stars.filter(s => s.type === 'lucky');
@@ -112,19 +121,19 @@ export default function PalaceCell({
       )}
 
       {/* 宫名行 */}
-      <div className="flex items-center gap-1 mb-0.5 pr-8">
-        <span className={clsx('text-[10px] font-medium tracking-wide',
+      <div className="flex flex-wrap items-center gap-x-1 mb-0.5 pr-8">
+        <span className={clsx('text-[10px] font-medium leading-tight',
           isMingGong ? 'text-amber-500' : isShenGong ? 'text-sky-500' : ''
         )}
           style={!isMingGong && !isShenGong ? { color: 'var(--t-faint)' } : undefined}
         >
-          {name}
+          {palaceVi(name)}
         </span>
         {isMingGong && (
-          <span className="text-[7px] text-amber-500/80 border border-amber-500/30 px-0.5 rounded leading-tight">命</span>
+          <span className="text-[7px] text-amber-500/80 border border-amber-500/30 px-0.5 rounded leading-tight" title="Cung Mệnh">Mệnh</span>
         )}
         {isShenGong && (
-          <span className="text-[7px] text-sky-500/80 border border-sky-500/30 px-0.5 rounded leading-tight">身</span>
+          <span className="text-[7px] text-sky-500/80 border border-sky-500/30 px-0.5 rounded leading-tight" title="Cung Thân">Thân</span>
         )}
       </div>
 
@@ -134,21 +143,21 @@ export default function PalaceCell({
       {/* 主星 */}
       <div className="flex flex-col gap-0.5 flex-1">
         {majorStars.length === 0 && (
-          <span className="text-[10px] italic" style={{ color: 'var(--t-faint)', opacity: 0.6 }}>空宫</span>
+          <span className="text-[10px] italic leading-tight" style={{ color: 'var(--t-faint)', opacity: 0.6 }} title="Cung không có chính tinh">Vô chính diệu</span>
         )}
         {majorStars.map((star) => {
           const overlaySiHua = overlayStarSiHua?.[star.name];
           return (
             <div
               key={star.name}
-              className="flex items-center"
+              className="flex flex-wrap items-center gap-y-px"
               onClick={e => { e.stopPropagation(); onStarClick?.(star); }}
             >
               <span className={clsx(
-                'text-[13px] leading-tight font-bold tracking-tight cursor-pointer hover:brightness-125 transition-all',
+                'text-[12px] leading-tight font-bold cursor-pointer hover:brightness-125 transition-all',
                 star.brightness === 'bright' ? 'text-amber-300' : star.brightness === 'dim' ? 'text-amber-700/80' : 'text-amber-500',
               )}>
-                {star.name}
+                {starName(star.name)}
               </span>
               {star.siHua && <SiHuaBadge siHua={star.siHua} />}
               {overlaySiHua && (
@@ -169,12 +178,12 @@ export default function PalaceCell({
 
       {/* 吉星 */}
       {luckyStars.length > 0 && (
-        <div className="flex flex-wrap gap-x-1 mt-0.5">
+        <div className="flex flex-wrap gap-x-1.5 mt-0.5">
           {luckyStars.map(s => {
             const overlaySiHua = overlayStarSiHua?.[s.name];
             return (
-              <span key={s.name} className="inline-flex items-center text-[9px] text-sky-500/70 leading-tight">
-                {s.name}
+              <span key={s.name} className="inline-flex items-center text-[9px] text-sky-500/70 leading-tight whitespace-nowrap">
+                {starName(s.name)}
                 {s.siHua && <SiHuaBadge siHua={s.siHua} />}
                 {overlaySiHua && (
                   <SiHuaBadge
@@ -195,10 +204,10 @@ export default function PalaceCell({
 
       {/* 煞星 */}
       {shaStars.length > 0 && (
-        <div className="flex flex-wrap gap-x-1">
+        <div className="flex flex-wrap gap-x-1.5">
           {shaStars.map(s => (
-            <span key={s.name} className="text-[9px] text-red-500/60 leading-tight">
-              {s.name}{s.siHua && <SiHuaBadge siHua={s.siHua} />}
+            <span key={s.name} className="inline-flex items-center text-[9px] text-red-500/60 leading-tight whitespace-nowrap">
+              {starName(s.name)}{s.siHua && <SiHuaBadge siHua={s.siHua} />}
             </span>
           ))}
         </div>
@@ -206,10 +215,17 @@ export default function PalaceCell({
 
       {/* 杂曜 */}
       {minorStars.length > 0 && (
-        <div className="flex flex-wrap gap-x-1">
+        <div className="flex flex-wrap gap-x-1.5">
           {minorStars.map(s => (
-            <span key={s.name} className="text-[9px] leading-tight" style={{ color: 'var(--t-faint)', opacity: 0.75 }}>
-              {s.name}{s.brightnessRaw ? `[${s.brightnessRaw}]` : ''}{s.siHua && <SiHuaBadge siHua={s.siHua} />}
+            <span
+              key={s.name}
+              className="inline-flex items-center text-[9px] leading-tight whitespace-nowrap"
+              style={{ color: 'var(--t-faint)', opacity: 0.75 }}
+              title={s.brightnessRaw ? `${starName(s.name)} – ${brightnessName(s.brightnessRaw)}` : undefined}
+            >
+              {s.brightnessRaw
+                ? `${starName(s.name)}(${BRIGHTNESS_ABBR[s.brightnessRaw] ?? brightnessName(s.brightnessRaw)})`
+                : starName(s.name)}{s.siHua && <SiHuaBadge siHua={s.siHua} />}
             </span>
           ))}
         </div>
@@ -221,9 +237,9 @@ export default function PalaceCell({
           className="flex flex-col items-start mt-1 pt-0.5 text-[8px] leading-tight"
           style={{ borderTop: '1px dashed var(--t-border)', color: 'var(--t-faint)' }}
         >
-          <span data-shier-shen="boshi" className="text-violet-500/70">{shierShen.boshi}</span>
-          <span data-shier-shen="jiangQian">{shierShen.jiangQian}</span>
-          <span data-shier-shen="suiQian">{shierShen.suiQian}</span>
+          <span data-shier-shen="boshi" className="text-violet-500/70">{starName(shierShen.boshi)}</span>
+          <span data-shier-shen="jiangQian">{starName(shierShen.jiangQian)}</span>
+          <span data-shier-shen="suiQian">{starName(shierShen.suiQian)}</span>
         </div>
       )}
 

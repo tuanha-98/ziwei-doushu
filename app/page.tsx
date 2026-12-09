@@ -4,6 +4,7 @@ import { useRouter } from 'next/navigation';
 import { motion, useScroll, useTransform, useInView, AnimatePresence } from 'framer-motion';
 import StarField from '@/components/StarField';
 import { useTheme, type Theme } from '@/components/ThemeProvider';
+import { starName, term } from '@/lib/i18n/vi';
 
 // ─── 滚动入场 wrapper ────────────────────────────────────
 function FadeIn({
@@ -43,7 +44,7 @@ function ThemeToggle() {
       onClick={toggle}
       whileHover={{ scale: 1.05 }}
       whileTap={{ scale: 0.93 }}
-      aria-label={isDark ? '切换亮色主题' : '切换暗色主题'}
+      aria-label={isDark ? 'Chuyển sang giao diện sáng' : 'Chuyển sang giao diện tối'}
       className="flex items-center gap-2 px-3 py-1.5 rounded-full border"
       style={{
         borderColor: isDark ? 'rgba(212,168,67,0.3)' : 'rgba(140,100,20,0.35)',
@@ -72,7 +73,7 @@ function ThemeToggle() {
           color: isDark ? 'rgba(212,180,100,0.85)' : 'rgba(110,72,8,0.8)',
           transition: 'color 0.35s ease',
         }}>
-        {isDark ? '暗色' : '亮色'}
+        {isDark ? 'Tối' : 'Sáng'}
       </span>
     </motion.button>
   );
@@ -89,46 +90,46 @@ const STARS = [
 // ─── 功能模块 ────────────────────────────────────────────
 const FEATURES = [
   {
-    tag: '排盘体系',
-    title: '倪海厦正宗\n紫微斗数',
-    subtitle: '非简化版，严格遵循倪海厦老师传承',
+    tag: 'Hệ thống an sao',
+    title: 'Tử Vi Đẩu Số\nchính tông Nghê Hải Hạ',
+    subtitle: 'Không phải bản giản lược — tuân thủ nghiêm ngặt truyền thừa của thầy Nghê Hải Hạ',
     points: [
-      '纳音五行局起盘，不采用网络简化算法',
-      '命宫逆数生时、身宫顺数生时，严格对齐教学规则',
-      '十四主星与四化飞星按原法推演，结构完整可复核',
+      'Khởi lá số theo Nạp âm Ngũ hành cục, không dùng thuật toán giản lược phổ biến trên mạng',
+      'Cung Mệnh đếm nghịch đến giờ sinh, cung Thân đếm thuận đến giờ sinh, khớp chặt với quy tắc giảng dạy',
+      'Mười bốn chính tinh và Tứ hóa phi tinh được suy diễn theo phép gốc, cấu trúc đầy đủ, có thể kiểm chứng',
     ],
   },
   {
-    tag: '命盘呈现',
-    title: '完整十四主星\n四化飞星',
-    subtitle: '结构清晰，一眼看懂主轴与重点',
+    tag: 'Trình bày lá số',
+    title: 'Đủ 14 chính tinh\nTứ hóa phi tinh',
+    subtitle: 'Bố cục rõ ràng, nhìn là thấy ngay trục chính và trọng điểm',
     points: [
-      '十四主星完整入宫，主星关系清楚可读',
-      '辅星与煞星同屏呈现，避免关键信息缺失',
-      '庙旺利陷亮度分级，快速识别强弱',
-      '点击任意主星即可查看倪海厦老师对该星的详细解读',
+      'Mười bốn chính tinh an đủ vào các cung, quan hệ giữa các sao rõ ràng, dễ đọc',
+      'Phụ tinh và sát tinh hiển thị trên cùng màn hình, không bỏ sót thông tin then chốt',
+      'Phân cấp độ sáng Miếu, Vượng, Lợi, Hãm để nhanh chóng nhận biết sao mạnh hay yếu',
+      'Nhấn vào bất kỳ chính tinh nào để xem lời giải chi tiết của thầy Nghê Hải Hạ về sao đó',
     ],
   },
   {
-    tag: 'AI 解读',
-    title: '深度解盘\n不止于算',
-    subtitle: '倪海厦体系知识库 × Claude AI',
+    tag: 'AI giải đoán',
+    title: 'Luận giải chuyên sâu\nkhông chỉ là tính toán',
+    subtitle: 'Kho kiến thức hệ Nghê Hải Hạ × Claude AI',
     points: [
-      '命格分析：从命宫主星出发，结合三方四正，给出全面的性格与人生格局判断',
-      '六大维度解读：事业方向、感情婚姻、财运模式、健康注意、家庭关系、子女缘分',
-      '大限流年追踪：当前10年大限重点、今年流年宫位的具体提示与行动建议',
-      '自由追问：针对你的命盘直接提问，「今年能换工作吗」「什么时候结婚运最好」',
+      'Phân tích mệnh cách: xuất phát từ chính tinh cung Mệnh, kết hợp tam phương tứ chính, đưa ra nhận định toàn diện về tính cách và cách cục cuộc đời',
+      'Giải đoán sáu phương diện: hướng sự nghiệp, tình duyên hôn nhân, mô thức tài lộc, lưu ý sức khỏe, quan hệ gia đình, duyên con cái',
+      'Theo dõi Đại hạn – Lưu niên: trọng điểm của Đại hạn 10 năm hiện tại, gợi ý cụ thể và lời khuyên hành động cho cung Lưu niên năm nay',
+      'Hỏi tự do: đặt câu hỏi trực tiếp về lá số của bạn, như «Năm nay có nên đổi việc không?», «Khi nào duyên cưới hỏi tốt nhất?»',
     ],
   },
   {
-    tag: '格局识别',
-    title: '自动检测\n命盘格局',
-    subtitle: '从星曜组合中发现你的命中注定',
+    tag: 'Nhận diện cách cục',
+    title: 'Tự động phát hiện\ncách cục lá số',
+    subtitle: 'Tìm ra định mệnh của bạn từ tổ hợp các sao',
     points: [
-      '自动识别11种经典格局：紫府同宫、杀破狼格、机月同梁、廉相格、武曲七杀等',
-      '辅弼夹命、日月夹命等特殊格局精准检测，并给出倪海厦体系下的标准解读',
-      '四化入命宫迁移宫的特殊状况自动标注，提示需关注的人生议题',
-      '格局按吉凶等级分层展示，让你一目了然自己命盘中的优势与挑战',
+      'Tự động nhận diện 11 cách cục kinh điển: Tử Phủ đồng cung, Sát Phá Lang, Cơ Nguyệt Đồng Lương, Liêm Tướng, Vũ Khúc Thất Sát…',
+      'Phát hiện chính xác các cách đặc biệt như Tả Hữu giáp Mệnh, Nhật Nguyệt giáp Mệnh, kèm lời giải chuẩn theo hệ Nghê Hải Hạ',
+      'Tự động đánh dấu các trường hợp đặc biệt khi Tứ hóa nhập cung Mệnh, cung Thiên Di, nhắc những chủ đề cuộc đời cần lưu tâm',
+      'Cách cục được phân tầng theo mức cát hung, giúp bạn thấy ngay ưu thế và thử thách trong lá số của mình',
     ],
   },
 ];
@@ -137,41 +138,41 @@ const FEATURES = [
 const SECTIONS = [
   {
     key: 'ziwei',
-    name: '紫微',
+    name: 'Tử Vi',
     en: 'Zi Wei',
-    desc: '14 主星 · 13 宫位 · AI 解读',
+    desc: '14 chính tinh · 13 cung · AI giải đoán',
     status: 'ready' as const,
-    when: '5 月',
+    when: 'Tháng 5',
     icon: '◉',  // 实心圆+内点，紫微星视觉
     note: '',
   },
   {
     key: 'tianji',
-    name: '天纪',
+    name: 'Thiên Kỷ',
     en: 'Tian Ji',
-    desc: '紫微 · 周易 · 奇门遁甲',
+    desc: 'Tử Vi · Chu Dịch · Kỳ Môn Độn Giáp',
     status: 'soon' as const,
-    when: '6 月',
+    when: 'Tháng 6',
     icon: '⊙',  // 圆+内点（古文"日"），与 ◉ 同字宽
     note: '',
   },
   {
     key: 'diji',
-    name: '地纪',
+    name: 'Địa Kỷ',
     en: 'Di Ji',
-    desc: '倪师未竟之业 · 后辈补注',
+    desc: 'Di nghiệp dang dở của thầy Nghê · Hậu học chú giải',
     status: 'soon' as const,
-    when: '6 月',
+    when: 'Tháng 6',
     icon: '⊞',  // 方+井（地/田视觉），与 ⊙ 同字宽
-    note: '遗稿研读',
+    note: 'Nghiên cứu di cảo',
   },
   {
     key: 'renji',
-    name: '人纪',
+    name: 'Nhân Kỷ',
     en: 'Ren Ji',
-    desc: '内经 · 伤寒 · 金匮 · 针灸',
+    desc: 'Nội Kinh · Thương Hàn · Kim Quỹ · Châm cứu',
     status: 'soon' as const,
-    when: '7 月',
+    when: 'Tháng 7',
     icon: '⊕',  // 圆+十字（医道/阴阳调和），与 ⊙/⊞ 同字宽
     note: '',
   },
@@ -180,20 +181,20 @@ const SECTIONS = [
 // ─── 倪海厦核心教义 ──────────────────────────────────────
 const NI_TEACHINGS = [
   {
-    title: '命宫为本，三方为用',
-    body: '倪师始终强调，看命必先看命宫。命宫主星决定一个人的基本格局与天生性格，三方（财帛、官禄、迁移）则决定此人的「用武之地」。四宫联动才是完整的人生图景。',
+    title: 'Cung Mệnh là gốc, tam phương là dụng',
+    body: 'Thầy Nghê luôn nhấn mạnh: xem mệnh trước hết phải xem cung Mệnh. Chính tinh cung Mệnh quyết định cách cục cơ bản và tính cách bẩm sinh của một người, còn tam phương (Tài Bạch, Quan Lộc, Thiên Di) quyết định «đất dụng võ» của người ấy. Bốn cung liên động mới là bức tranh trọn vẹn của cuộc đời.',
   },
   {
-    title: '对宫借星，不可忽视',
-    body: '倪师的独到之处在于重视「对宫」。任何宫位若为空宫，必须借对宫星曜来论断，命宫的对面是迁移宫，两者互相影响，这是很多初学者容易忽略的关键。',
+    title: 'Mượn sao cung đối, không thể xem nhẹ',
+    body: 'Điểm độc đáo của thầy Nghê là coi trọng «cung đối». Cung nào vô chính diệu thì phải mượn sao của cung đối để luận đoán; đối diện cung Mệnh là cung Thiên Di, hai cung ảnh hưởng lẫn nhau — đây là điểm then chốt mà nhiều người mới học hay bỏ qua.',
   },
   {
-    title: '四化才是命运的手',
-    body: '星曜只是基础，四化（化禄、化权、化科、化忌）才是决定运势好坏的关键。同一颗星，有化禄与有化忌，人生轨迹可以截然不同。倪师反复强调：不看四化，命盘只解了一半。',
+    title: 'Tứ hóa mới là bàn tay của vận mệnh',
+    body: 'Các sao chỉ là nền tảng, Tứ hóa (hóa Lộc, hóa Quyền, hóa Khoa, hóa Kỵ) mới là then chốt quyết định vận tốt hay xấu. Cùng một ngôi sao, gặp hóa Lộc hay hóa Kỵ thì quỹ đạo cuộc đời có thể khác hẳn nhau. Thầy Nghê nhiều lần nhấn mạnh: không xem Tứ hóa thì mới giải được một nửa lá số.',
   },
   {
-    title: '大限十年，运势有节',
-    body: '倪师将人生划分为12个大限，每个大限10年。他认为人在不同的大限宫位，际遇完全不同。了解自己现在走的是哪个大限、该宫位有何星曜，才能真正把握当下的运势。',
+    title: 'Đại hạn mười năm, vận thế có nhịp',
+    body: 'Thầy Nghê chia đời người thành 12 Đại hạn, mỗi Đại hạn 10 năm. Theo thầy, ở mỗi cung Đại hạn khác nhau, cảnh ngộ của con người hoàn toàn khác nhau. Biết mình đang đi Đại hạn nào, cung ấy có những sao gì, mới thực sự nắm được vận thế hiện tại.',
   },
 ];
 
@@ -249,28 +250,28 @@ function useColors(theme: Theme) {
 
 // ─── 四化简介数据 ─────────────────────────────────────────
 const SIHUA_BRIEF: Record<string, { attr: string; brief: string }> = {
-  '化禄': { attr: '吉化·增益', brief: '福星到宫，主财运与福气增益。所在宫位事物顺遂，能力增强，是命盘中最受欢迎的化星。' },
-  '化权': { attr: '吉化·权威', brief: '权力星到宫，主掌控与领导力。所在宫位主强势与决断，喜入官禄宫与命宫，主事业上的实权。' },
-  '化科': { attr: '吉化·名誉', brief: '科名星到宫，主声誉与贵人缘。所在宫位主文名与考运，有贵人扶持，宜学术、考试与公开场合。' },
-  '化忌': { attr: '凶化·阻碍', brief: '劫数星到宫，主执念与阻碍。所在宫位需特别关注，该宫人生课题将成为重要考验。' },
+  '化禄': { attr: 'Cát hóa · Tăng ích', brief: 'Phúc tinh đến cung, chủ tài lộc và phúc khí tăng thêm. Mọi việc ở cung ấy thuận lợi, năng lực được tăng cường; là sao hóa được ưa chuộng nhất trong lá số.' },
+  '化权': { attr: 'Cát hóa · Quyền uy', brief: 'Sao quyền lực đến cung, chủ sự kiểm soát và năng lực lãnh đạo. Cung ấy chủ về mạnh mẽ, quyết đoán; thích nhập cung Quan Lộc và cung Mệnh, chủ thực quyền trong sự nghiệp.' },
+  '化科': { attr: 'Cát hóa · Danh dự', brief: 'Sao khoa danh đến cung, chủ danh tiếng và duyên quý nhân. Cung ấy chủ văn danh và vận thi cử, có quý nhân nâng đỡ; hợp với học thuật, thi cử và chốn công chúng.' },
+  '化忌': { attr: 'Hung hóa · Trở ngại', brief: 'Sao kiếp số đến cung, chủ chấp niệm và trở ngại. Cung ấy cần đặc biệt lưu tâm, chủ đề cuộc đời của cung này sẽ là thử thách quan trọng.' },
 };
 
 // ─── 主星简介数据 ─────────────────────────────────────────
 const STAR_BRIEF: Record<string, { attr: string; brief: string }> = {
-  '紫微': { attr: '土·帝王星', brief: '天皇贵星，统御众星。坐命者有孤傲之气，主权威显达，天生具备领导气质，适合独当一面的领导岗位。' },
-  '天机': { attr: '木·智慧星', brief: '益寿星，主智谋与变动。聪慧机灵，善于筹谋，心思细腻，宜从事策划、顾问、技术类工作。' },
-  '太阳': { attr: '火·官禄主', brief: '官禄主星，主声誉与名望。慷慨大度，重视公众形象，利官场与公职，男命力强，入庙时光明磊落。' },
-  '武曲': { attr: '金·财帛主', brief: '财帛主星，主财务与决断。意志坚定，行动果敢，适合财务、金融、军警类职业，孤克之星，利晚婚。' },
-  '天同': { attr: '水·福星', brief: '福德主星，主享乐与人缘。性情温和，人缘极好，注重生活品质，感情细腻，晚年运势佳。' },
-  '廉贞': { attr: '火·才艺星', brief: '次桃花星，主才艺与情欲。才华出众，感情丰富，适合艺术、政界，多才多艺但需防桃花是非。' },
-  '天府': { attr: '土·财库星', brief: '南斗主星，主财库与积蓄。稳重保守，理财能力强，是命盘的稳定力量，适合管理财务与行政。' },
-  '太阴': { attr: '水·田宅主', brief: '田宅主星，主财富与阴柔。细腻温柔，感受力强，女命尤佳，利不动产与积蓄，适合文艺或服务业。' },
-  '贪狼': { attr: '木水·桃花', brief: '桃花星，主欲望与才艺。多才多艺，欲望旺盛，社交活跃，宜从事艺术、公关、商业，人缘极好。' },
-  '巨门': { attr: '水·是非星', brief: '暗星，主口才与是非。口才出众，思辨能力强，适合律师、教育、媒体，注意口舌是非，以辩才立身。' },
-  '天相': { attr: '水·印星', brief: '印星，主辅佐与印绶。善于协调，重视礼节，正直守法，适合幕僚、行政、法律类工作，贵人运佳。' },
-  '天梁': { attr: '土·荫星', brief: '荫星，主老成与荫蔽。正直稳重，慈悲心强，老天爷会保佑，适合医疗、社会工作、宗教领域。' },
-  '七杀': { attr: '金火·将星', brief: '将星，主刚烈与开创。性格刚毅，行动力强，勇于挑战，适合创业、军警、竞争性行业，逢凶化吉。' },
-  '破军': { attr: '水·耗星', brief: '耗星，主变动与开拓。勇于突破，不惧改变，一生变动大但有魄力，适合开拓型工作，走别人没走过的路。' },
+  '紫微': { attr: 'Thổ · Đế tinh', brief: 'Sao quý của thiên hoàng, thống lĩnh các sao. Người Tử Vi thủ Mệnh có khí chất cao ngạo, chủ quyền uy hiển đạt, bẩm sinh có tố chất lãnh đạo, hợp với vị trí đứng đầu, tự gánh vác một phương.' },
+  '天机': { attr: 'Mộc · Trí tuệ tinh', brief: 'Sao ích thọ, chủ mưu trí và biến động. Thông minh lanh lợi, giỏi trù tính, tâm tư tinh tế; hợp với công việc hoạch định, cố vấn, kỹ thuật.' },
+  '太阳': { attr: 'Hỏa · Chủ Quan Lộc', brief: 'Chủ tinh của Quan Lộc, chủ danh tiếng và uy vọng. Hào phóng rộng lượng, coi trọng hình ảnh trước công chúng, lợi cho quan trường và công chức; mệnh nam lực mạnh, nhập miếu thì quang minh lỗi lạc.' },
+  '武曲': { attr: 'Kim · Chủ Tài Bạch', brief: 'Chủ tinh của Tài Bạch, chủ tài chính và quyết đoán. Ý chí kiên định, hành động quả cảm, hợp với nghề tài chính, ngân hàng, quân đội – công an; là sao cô khắc, nên lập gia đình muộn.' },
+  '天同': { attr: 'Thủy · Phúc tinh', brief: 'Chủ tinh của Phúc Đức, chủ hưởng thụ và nhân duyên. Tính tình ôn hòa, rất được lòng người, chú trọng chất lượng cuộc sống, tình cảm tinh tế, vận về già tốt.' },
+  '廉贞': { attr: 'Hỏa · Tài nghệ tinh', brief: 'Thứ đào hoa tinh, chủ tài nghệ và tình dục. Tài hoa xuất chúng, tình cảm phong phú; hợp với nghệ thuật, chính trường; đa tài đa nghệ nhưng cần đề phòng thị phi đào hoa.' },
+  '天府': { attr: 'Thổ · Tài khố tinh', brief: 'Chủ tinh Nam Đẩu, chủ kho tài và tích lũy. Điềm đạm thận trọng, giỏi quản lý tiền bạc; là lực lượng ổn định của lá số, hợp với quản lý tài chính và hành chính.' },
+  '太阴': { attr: 'Thủy · Chủ Điền Trạch', brief: 'Chủ tinh của Điền Trạch, chủ tài phú và sự nhu hòa. Tinh tế dịu dàng, cảm nhận nhạy bén, mệnh nữ càng tốt; lợi về bất động sản và tích lũy, hợp với văn nghệ hoặc ngành dịch vụ.' },
+  '贪狼': { attr: 'Mộc Thủy · Đào hoa', brief: 'Sao đào hoa, chủ dục vọng và tài nghệ. Đa tài đa nghệ, ham muốn mạnh, giao tiếp năng động; hợp với nghệ thuật, quan hệ công chúng, kinh doanh; rất có nhân duyên.' },
+  '巨门': { attr: 'Thủy · Thị phi tinh', brief: 'Ám tinh, chủ khẩu tài và thị phi. Ăn nói xuất sắc, khả năng tư biện mạnh; hợp với luật sư, giáo dục, truyền thông; cần chú ý thị phi miệng lưỡi, lập thân bằng tài biện luận.' },
+  '天相': { attr: 'Thủy · Ấn tinh', brief: 'Ấn tinh, chủ phò tá và ấn thụ. Giỏi điều phối, trọng lễ nghĩa, chính trực tuân pháp; hợp với công việc tham mưu, hành chính, pháp luật; vận quý nhân tốt.' },
+  '天梁': { attr: 'Thổ · Ấm tinh', brief: 'Ấm tinh, chủ lão thành và che chở. Chính trực điềm đạm, lòng từ bi lớn, được trời phù hộ; hợp với y tế, công tác xã hội, tôn giáo.' },
+  '七杀': { attr: 'Kim Hỏa · Tướng tinh', brief: 'Tướng tinh, chủ cương liệt và khai sáng. Tính cách cương nghị, hành động mạnh mẽ, dám đương đầu thử thách; hợp với khởi nghiệp, quân đội – công an, ngành cạnh tranh; gặp hung hóa cát.' },
+  '破军': { attr: 'Thủy · Hao tinh', brief: 'Hao tinh, chủ biến động và khai phá. Dám đột phá, không sợ thay đổi, đời nhiều biến động nhưng có bản lĩnh; hợp với công việc mở đường, đi con đường người khác chưa đi.' },
 };
 
 // ─── 功能视觉装饰 ────────────────────────────────────────
@@ -298,8 +299,8 @@ function FeatureVisual({ index, colors: c }: { index: number; colors: ReturnType
             );
           })}
         </div>
-        <p className="text-[10px] tracking-widest transition-colors duration-300"
-          style={{ color: c.textFaint }}>倪海厦排盘法</p>
+        <p className="text-[10px] tracking-wider transition-colors duration-300"
+          style={{ color: c.textFaint }}>Phép an sao của Nghê Hải Hạ</p>
       </div>
     );
   }
@@ -310,8 +311,8 @@ function FeatureVisual({ index, colors: c }: { index: number; colors: ReturnType
     return (
       <div className="flex flex-col gap-4 h-full justify-center">
         {[
-          { group: '紫微系', stars: ['紫微', '天机', '太阳', '武曲', '天同', '廉贞'] },
-          { group: '天府系', stars: ['天府', '太阴', '贪狼', '巨门', '天相', '天梁', '七杀', '破军'] },
+          { group: 'Chòm Tử Vi', stars: ['紫微', '天机', '太阳', '武曲', '天同', '廉贞'] },
+          { group: 'Chòm Thiên Phủ', stars: ['天府', '太阴', '贪狼', '巨门', '天相', '天梁', '七杀', '破军'] },
         ].map(group => (
           <div key={group.group}>
             <div className="text-[11px] tracking-widest mb-2 transition-colors duration-300"
@@ -329,7 +330,7 @@ function FeatureVisual({ index, colors: c }: { index: number; colors: ReturnType
                     background: sel === s ? `${c.goldLine}30` : 'transparent',
                     fontWeight: sel === s ? 600 : 400,
                   }}>
-                  {s}
+                  {starName(s)}
                 </motion.button>
               ))}
             </div>
@@ -337,7 +338,7 @@ function FeatureVisual({ index, colors: c }: { index: number; colors: ReturnType
         ))}
         <div>
           <div className="text-[11px] tracking-widest mb-2 transition-colors duration-300"
-            style={{ color: c.textFaint }}>四化飞星</div>
+            style={{ color: c.textFaint }}>Tứ hóa phi tinh</div>
           <div className="flex gap-2 flex-wrap">
             {[['化禄', 'rgba(52,211,153,0.7)'], ['化权', 'rgba(96,165,250,0.7)'], ['化科', 'rgba(250,204,21,0.7)'], ['化忌', 'rgba(248,113,113,0.7)']].map(([label, color]) => (
               <motion.button key={label}
@@ -351,7 +352,7 @@ function FeatureVisual({ index, colors: c }: { index: number; colors: ReturnType
                   background: sel === label ? `${color.replace('0.7', '0.15')}` : 'transparent',
                   fontWeight: sel === label ? 600 : 400,
                 }}>
-                {label}
+                {term(label)}
               </motion.button>
             ))}
           </div>
@@ -364,7 +365,7 @@ function FeatureVisual({ index, colors: c }: { index: number; colors: ReturnType
               className="rounded-xl p-4 mt-1.5"
               style={{ border: `1px solid ${c.goldLine}`, background: c.featureBg }}>
               <div className="flex items-center gap-2 mb-1.5">
-                <span className="text-sm font-semibold" style={{ color: c.goldSolid }}>{sel}</span>
+                <span className="text-sm font-semibold" style={{ color: c.goldSolid }}>{term(sel)}</span>
                 <span className="text-[11px] px-2 py-0.5 rounded-full" style={{ color: c.tagText, border: `1px solid ${c.goldLine}` }}>{selInfo.attr}</span>
               </div>
               <p className="text-xs leading-relaxed" style={{ color: c.textSecond }}>{selInfo.brief}</p>
@@ -377,9 +378,9 @@ function FeatureVisual({ index, colors: c }: { index: number; colors: ReturnType
 
   if (index === 2) {
     const msgs = [
-      { role: 'user', text: '我今年的事业运势如何？' },
-      { role: 'ai', text: '命宫天机化禄，今年大限走官禄宫，三方有左辅相助，事业有贵人提携，适合主动拓展…' },
-      { role: 'user', text: '什么时候感情运最好？' },
+      { role: 'user', text: 'Vận sự nghiệp năm nay của tôi thế nào?' },
+      { role: 'ai', text: 'Cung Mệnh có Thiên Cơ hóa Lộc, năm nay Đại hạn đi cung Quan Lộc, tam phương có Tả Phụ trợ giúp, sự nghiệp được quý nhân nâng đỡ, nên chủ động mở rộng…' },
+      { role: 'user', text: 'Khi nào vận tình cảm của tôi tốt nhất?' },
     ];
     return (
       <div className="flex flex-col gap-2 h-full justify-center">
@@ -405,9 +406,9 @@ function FeatureVisual({ index, colors: c }: { index: number; colors: ReturnType
 
   if (index === 3) {
     const patterns = [
-      { name: '杀破狼格', desc: '开创进取之命', ok: true },
-      { name: '廉相格',   desc: '行政印绶之格', ok: true },
-      { name: '化忌入命', desc: '需关注心理课题', ok: false },
+      { name: 'Cách Sát Phá Lang', desc: 'Mệnh khai sáng, tiến thủ', ok: true },
+      { name: 'Cách Liêm Tướng', desc: 'Cách hành chính, ấn thụ', ok: true },
+      { name: 'Hóa Kỵ nhập Mệnh', desc: 'Cần lưu tâm vấn đề tâm lý', ok: false },
     ];
     return (
       <div className="flex flex-col gap-3 h-full justify-center">
@@ -430,7 +431,7 @@ function FeatureVisual({ index, colors: c }: { index: number; colors: ReturnType
           </motion.div>
         ))}
         <div className="text-[9px] mt-2 tracking-wider text-center" style={{ color: c.textFaint }}>
-          自动识别 11 种经典格局
+          Tự động nhận diện 11 cách cục kinh điển
         </div>
       </div>
     );
@@ -480,25 +481,32 @@ export default function HomePage() {
         style={{
           background: c.navBg,
         }}>
-        <div className="text-[11px] sm:text-xs tracking-[0.3em] sm:tracking-[0.4em] font-medium transition-colors duration-300 flex-shrink-0"
+        <div className="text-[11px] sm:text-xs tracking-[0.08em] sm:tracking-[0.15em] font-medium transition-colors duration-300 min-w-0 truncate"
           style={{ color: c.goldSolid }}>
-          紫微命盘
+          Lá số Tử Vi
         </div>
         <div className="flex items-center gap-1.5 sm:gap-3 flex-shrink-0">
           <ThemeToggle />
           <motion.button
             whileHover={{ scale: 1.02 }} whileTap={{ scale: 0.97 }}
             onClick={() => router.push('/heming')}
-            className="text-[11px] sm:text-xs px-2.5 sm:px-4 py-1 sm:py-1.5 rounded-full transition-all duration-300"
+            className="text-[11px] sm:text-xs px-2.5 sm:px-4 py-1 sm:py-1.5 rounded-full transition-all duration-300 whitespace-nowrap"
             style={{ border: `1px solid ${c.navBorder}`, color: c.textMuted }}>
-            合盘
+            Hợp số
+          </motion.button>
+          <motion.button
+            whileHover={{ scale: 1.02 }} whileTap={{ scale: 0.97 }}
+            onClick={() => router.push('/tuong')}
+            className="text-[11px] sm:text-xs px-2.5 sm:px-4 py-1 sm:py-1.5 rounded-full transition-all duration-300 whitespace-nowrap"
+            style={{ border: `1px solid ${c.navBorder}`, color: c.textMuted }}>
+            Xem tướng
           </motion.button>
           <motion.button
             whileHover={{ scale: 1.02 }} whileTap={{ scale: 0.97 }}
             onClick={() => router.push('/chart')}
-            className="text-[11px] sm:text-xs px-2.5 sm:px-4 py-1 sm:py-1.5 rounded-full transition-all duration-300"
+            className="text-[11px] sm:text-xs px-2.5 sm:px-4 py-1 sm:py-1.5 rounded-full transition-all duration-300 whitespace-nowrap"
             style={{ border: `1px solid ${c.goldLine}`, color: c.goldSolid }}>
-            立即起盘
+            Lập lá số
           </motion.button>
         </div>
       </nav>
@@ -511,8 +519,8 @@ export default function HomePage() {
             transition={{ duration: 0.6, delay: 0.1 }}
             className="flex items-center justify-center gap-3 mb-8">
             <div className="h-px w-12" style={{ background: `linear-gradient(to right, transparent, ${c.goldLine})` }} />
-            <span className="text-[11px] tracking-[0.45em] transition-colors duration-300" style={{ color: c.tagText }}>
-              紫微斗数 · 倪海厦体系
+            <span className="text-[11px] tracking-[0.15em] transition-colors duration-300" style={{ color: c.tagText }}>
+              Tử Vi Đẩu Số · Hệ thống Nghê Hải Hạ
             </span>
             <div className="h-px w-12" style={{ background: `linear-gradient(to left, transparent, ${c.goldLine})` }} />
           </motion.div>
@@ -522,32 +530,32 @@ export default function HomePage() {
             transition={{ duration: 0.9, delay: 0.2, ease: [0.25, 0.1, 0.25, 1] }}
             style={{ position: 'relative', display: 'inline-block' }}>
             <h1
-              className={`grad-text ${theme === 'dark' ? 'grad-text-dark' : 'grad-text-light'} font-bold leading-none mb-5`}
+              className={`grad-text ${theme === 'dark' ? 'grad-text-dark' : 'grad-text-light'} font-bold leading-[1.15] mb-5`}
               style={{
-                fontSize: 'clamp(56px, 10vw, 124px)',
-                letterSpacing: '0.07em',
+                fontSize: 'clamp(42px, 9vw, 112px)',
+                letterSpacing: '0.02em',
               }}>
-              紫微命盘
+              Lá số Tử Vi
             </h1>
           </motion.div>
 
           <motion.p initial={{ opacity: 0, y: 16 }} animate={{ opacity: 1, y: 0 }}
             transition={{ duration: 0.7, delay: 0.45 }}
-            className="text-base md:text-lg tracking-[0.18em] mb-2"
+            className="text-base md:text-lg tracking-[0.04em] mb-2"
             style={{ color: c.textSecond, fontWeight: 500 }}>
-            紫微为门 · 天地人为路 · 倪海厦为师
+            Lấy Tử Vi làm cửa · Thiên Địa Nhân làm đường · Nghê Hải Hạ làm thầy
           </motion.p>
           <motion.p initial={{ opacity: 0 }} animate={{ opacity: 1 }}
             transition={{ duration: 0.7, delay: 0.55 }}
-            className="text-xs md:text-sm tracking-[0.3em] mb-6"
+            className="text-xs md:text-sm tracking-[0.12em] mb-6"
             style={{ color: c.textMuted, opacity: 0.85 }}>
-            AI 答疑 · 知行合一
+            AI giải đáp · Tri hành hợp nhất
           </motion.p>
           <motion.p initial={{ opacity: 0 }} animate={{ opacity: 1 }}
             transition={{ duration: 0.7, delay: 0.65 }}
             className="text-sm max-w-xl mx-auto leading-relaxed mb-10"
             style={{ color: c.textMuted }}>
-            输入出生年月日时，生成专属紫微斗数命盘 — 后续天纪、地纪、人纪学习模块陆续开放。
+            Nhập ngày, tháng, năm và giờ sinh để lập lá số Tử Vi Đẩu Số của riêng bạn — các học phần Thiên Kỷ, Địa Kỷ, Nhân Kỷ sẽ lần lượt ra mắt.
           </motion.p>
 
           {/* CTA */}
@@ -559,21 +567,21 @@ export default function HomePage() {
               onClick={() => router.push('/chart')}
               className="px-12 py-4 font-semibold text-base tracking-widest rounded-full"
               style={{ background: c.ctaBg, color: c.ctaText }}>
-              立即起盘
+              Lập lá số ngay
             </motion.button>
           </motion.div>
 
           {/* 十四主星 */}
           <motion.div initial={{ opacity: 0 }} animate={{ opacity: 1 }}
             transition={{ delay: 1.05, duration: 0.8 }}
-            className="mt-12 grid grid-cols-7 gap-1.5 max-w-[540px] mx-auto">
+            className="mt-12 grid grid-cols-4 sm:grid-cols-7 gap-1.5 max-w-[640px] mx-auto">
             {STARS.map((star, i) => (
               <motion.div key={star.name}
                 initial={{ opacity: 0, scale: 0.9 }} animate={{ opacity: 1, scale: 1 }}
                 transition={{ delay: 1.05 + i * 0.03, duration: 0.35 }}
                 className="flex items-center justify-center px-2 py-1 rounded-full"
                 style={{ background: c.starBg, border: `1px solid ${c.starBorder}` }}>
-                <span className="text-[11px] tracking-wide" style={{ color: c.starText }}>{star.name}</span>
+                <span className="text-[11px] whitespace-nowrap" style={{ color: c.starText }}>{starName(star.name)}</span>
               </motion.div>
             ))}
           </motion.div>
@@ -583,7 +591,7 @@ export default function HomePage() {
         <motion.div initial={{ opacity: 0 }} animate={{ opacity: 1 }}
           transition={{ delay: 2, duration: 1 }}
           className="absolute bottom-6 left-0 right-0 flex flex-col items-center gap-2 pointer-events-none">
-          <span className="text-[9px] tracking-[0.4em] uppercase" style={{ color: c.scrollText }}>探索更多</span>
+          <span className="text-[9px] tracking-[0.2em] uppercase" style={{ color: c.scrollText }}>Khám phá thêm</span>
           <motion.div animate={{ y: [0, 6, 0] }} transition={{ repeat: Infinity, duration: 2, ease: 'easeInOut' }}
             className="w-px h-8" style={{ background: `linear-gradient(to bottom, ${c.scrollLine}, transparent)` }} />
         </motion.div>
@@ -605,14 +613,14 @@ export default function HomePage() {
         <FadeIn className="relative mx-auto text-center w-full" y={20}>
           <div className="flex items-center justify-center gap-4 mb-8">
             <div className="h-px w-16" style={{ background: 'linear-gradient(to right, transparent, rgba(212,168,67,0.45))' }} />
-            <span className="text-[10px] tracking-[0.55em] uppercase" style={{ color: 'rgba(212,168,67,0.5)' }}>命 · 运 · 观</span>
+            <span className="text-[10px] tracking-[0.3em] uppercase" style={{ color: 'rgba(212,168,67,0.5)' }}>Mệnh · Vận · Quan niệm</span>
             <div className="h-px w-16" style={{ background: 'linear-gradient(to left, transparent, rgba(212,168,67,0.45))' }} />
           </div>
           <div className="space-y-3" style={{ maxWidth: '840px', margin: '0 auto' }}>
             {[
-              { text: '提前窥探命运的意义', size: 'clamp(17px, 2.2vw, 28px)', color: 'rgba(215,228,252,0.72)', delay: 0.1 },
-              { text: '不在于预知未来', size: 'clamp(21px, 2.6vw, 32px)', color: 'rgba(220,232,250,0.74)', delay: 0.25 },
-              { text: '而在于不断认识自己', size: 'clamp(24px, 3vw, 40px)', color: 'rgba(218,230,248,0.8)', delay: 0.34 },
+              { text: 'Ý nghĩa của việc nhìn trước vận mệnh', size: 'clamp(17px, 2.2vw, 28px)', color: 'rgba(215,228,252,0.72)', delay: 0.1 },
+              { text: 'không nằm ở chỗ biết trước tương lai', size: 'clamp(21px, 2.6vw, 32px)', color: 'rgba(220,232,250,0.74)', delay: 0.25 },
+              { text: 'mà ở chỗ không ngừng hiểu rõ chính mình', size: 'clamp(24px, 3vw, 40px)', color: 'rgba(218,230,248,0.8)', delay: 0.34 },
             ].map((line, i) => (
               <motion.p key={i}
                 initial={{ opacity: 0, y: 16 }} whileInView={{ opacity: 1, y: 0 }}
@@ -626,7 +634,7 @@ export default function HomePage() {
               transition={{ duration: 0.8, delay: 0.45 }}
               className={`grad-text ${theme === 'dark' ? 'grad-text-dark' : 'grad-text-light'} font-bold`}
               style={{ fontSize: 'clamp(24px, 3.4vw, 48px)', letterSpacing: '0.05em', lineHeight: 1.35 }}>
-              最终书写属于自己的人生剧本
+              để cuối cùng tự viết nên kịch bản cuộc đời của riêng mình
             </motion.p>
           </div>
         </FadeIn>
@@ -645,11 +653,11 @@ export default function HomePage() {
             <span className="text-[10px] tracking-[0.4em] uppercase" style={{ color: c.goldSolid, opacity: 0.7 }}>Curriculum</span>
             <div className="h-px w-12" style={{ background: `linear-gradient(to left, transparent, ${c.goldLine})` }} />
           </div>
-          <div className="text-2xl lg:text-3xl font-bold mb-2 tracking-[0.15em]" style={{ color: c.textPrimary }}>
-            倪师方法论 · 渐次展开
+          <div className="text-2xl lg:text-3xl font-bold mb-2 tracking-[0.03em]" style={{ color: c.textPrimary }}>
+            Phương pháp luận của thầy Nghê · Từng bước mở ra
           </div>
           <div className="text-xs lg:text-sm tracking-[0.1em]" style={{ color: c.textMuted }}>
-            从紫微入门，逐步开放天纪 / 地纪 / 人纪学习模块
+            Bắt đầu từ Tử Vi, lần lượt mở các học phần Thiên Kỷ / Địa Kỷ / Nhân Kỷ
           </div>
         </FadeIn>
 
@@ -699,16 +707,16 @@ export default function HomePage() {
                   <div className="flex-1 lg:flex-none flex flex-col items-start lg:items-center min-w-0">
                     {/* 顶行：时间标签 + 板块名 + note（手机端 inline；桌面端依然分行） */}
                     <div className="flex items-baseline gap-2 lg:flex-col lg:gap-0 lg:mb-1">
-                      <div className="text-[10px] tracking-[0.25em] lg:mb-1.5"
+                      <div className="text-[10px] tracking-[0.1em] whitespace-nowrap lg:mb-1.5"
                         style={{ color: ready ? '#10b981' : c.textMuted, fontWeight: 500 }}>
                         {s.when}
                       </div>
-                      <div className="text-base lg:text-xl font-semibold tracking-[0.15em]"
+                      <div className="text-base lg:text-xl font-semibold tracking-[0.05em]"
                         style={{ color: c.textPrimary }}>
                         {s.name}
                       </div>
                       {s.note && (
-                        <div className="text-[9px] tracking-[0.15em] px-2 py-0.5 rounded-full lg:hidden"
+                        <div className="text-[9px] tracking-[0.05em] whitespace-nowrap px-2 py-0.5 rounded-full lg:hidden"
                           style={{
                             color: c.goldSolid,
                             background: theme === 'dark' ? 'rgba(184,146,42,0.1)' : 'rgba(184,146,42,0.08)',
@@ -721,7 +729,7 @@ export default function HomePage() {
                     </div>
                     {/* 桌面专属 note（手机已在顶行 inline 展示）*/}
                     {s.note && (
-                      <div className="hidden lg:block text-[9px] tracking-[0.15em] mb-1.5 px-2 py-0.5 rounded-full"
+                      <div className="hidden lg:block text-[9px] tracking-[0.05em] mb-1.5 px-2 py-0.5 rounded-full"
                         style={{
                           color: c.goldSolid,
                           background: theme === 'dark' ? 'rgba(184,146,42,0.1)' : 'rgba(184,146,42,0.08)',
@@ -757,7 +765,7 @@ export default function HomePage() {
                   <FadeIn delay={0}>
                     <div className="flex items-center gap-3 mb-6">
                       <div className="h-px w-8" style={{ background: c.goldLine }} />
-                      <span className="text-[10px] tracking-[0.5em] uppercase" style={{ color: c.tagText }}>{feature.tag}</span>
+                      <span className="text-[10px] tracking-[0.25em] uppercase" style={{ color: c.tagText }}>{feature.tag}</span>
                     </div>
                   </FadeIn>
                   <FadeIn delay={0.1}>
@@ -817,19 +825,19 @@ export default function HomePage() {
               </div>
               <h2 className={`grad-text ${theme === 'dark' ? 'grad-text-dark' : 'grad-text-light'} font-bold mb-5 tracking-tight`}
                 style={{ fontSize: 'clamp(32px, 4vw, 48px)' }}>
-                天 · 地 · 人
+                Thiên · Địa · Nhân
               </h2>
               <p className="max-w-2xl mx-auto text-sm leading-relaxed" style={{ color: c.textSecond }}>
-                倪海厦老师的核心命运观：命运从来不是人生的全部。<br />
-                他将影响人生的力量分为三个同等重要的维度。
+                Quan niệm vận mệnh cốt lõi của thầy Nghê Hải Hạ: vận mệnh chưa bao giờ là toàn bộ cuộc đời.<br />
+                Thầy chia các lực ảnh hưởng đến đời người thành ba phương diện quan trọng ngang nhau.
               </p>
             </div>
           </FadeIn>
           <div className="grid grid-cols-1 md:grid-cols-3 gap-3 md:gap-4">
             {[
-              { glyph: '天', label: '先天命运', pct: '⅓', color: c.goldSolid, borderColor: c.goldLine, desc: '紫微斗数所揭示的，是一个人的先天命盘格局——出生时间决定的星曜布局、五行局数、命宫主星。这只是命运的三分之一，是人生的底色，而非全貌。', sub: '命盘 · 星曜 · 五行' },
-              { glyph: '地', label: '地理环境', pct: '⅓', color: 'rgba(96,165,250,0.9)', borderColor: 'rgba(96,165,250,0.3)', desc: '你所在的地理环境、城市、国家、风水格局，乃至家庭背景与社会结构，共同构成了命运的第二个维度。同一命盘，生在不同地方，际遇可以天壤之别。', sub: '地域 · 风水 · 环境' },
-              { glyph: '人', label: '人心意念', pct: '⅓', color: 'rgba(100,216,139,0.9)', borderColor: 'rgba(100,216,139,0.3)', desc: '个人的意志、心态、选择与行动，才是改变命运最主动的力量。倪师强调：了解命盘是为了更好地做人，而不是坐等命运安排。精进自己，是最强的破局之道。', sub: '意志 · 选择 · 行动' },
+              { glyph: '天', label: 'Vận mệnh tiên thiên', pct: '⅓', color: c.goldSolid, borderColor: c.goldLine, desc: 'Điều Tử Vi Đẩu Số tiết lộ là cách cục lá số tiên thiên của một người — bố cục tinh diệu, cục số ngũ hành, chính tinh cung Mệnh do thời điểm sinh quyết định. Đây chỉ là một phần ba vận mệnh, là gam màu nền của cuộc đời chứ không phải toàn cảnh.', sub: 'Lá số · Tinh diệu · Ngũ hành' },
+              { glyph: '地', label: 'Môi trường địa lý', pct: '⅓', color: 'rgba(96,165,250,0.9)', borderColor: 'rgba(96,165,250,0.3)', desc: 'Môi trường địa lý nơi bạn sống — thành phố, quốc gia, cục diện phong thủy, cho đến hoàn cảnh gia đình và cấu trúc xã hội — cùng tạo nên phương diện thứ hai của vận mệnh. Cùng một lá số, sinh ra ở những nơi khác nhau, cảnh ngộ có thể khác nhau một trời một vực.', sub: 'Vùng đất · Phong thủy · Môi trường' },
+              { glyph: '人', label: 'Ý niệm lòng người', pct: '⅓', color: 'rgba(100,216,139,0.9)', borderColor: 'rgba(100,216,139,0.3)', desc: 'Ý chí, tâm thái, lựa chọn và hành động của mỗi người mới là sức mạnh chủ động nhất để thay đổi vận mệnh. Thầy Nghê nhấn mạnh: hiểu lá số là để sống tốt hơn, chứ không phải ngồi chờ số phận an bài. Không ngừng hoàn thiện bản thân là cách phá cục mạnh mẽ nhất.', sub: 'Ý chí · Lựa chọn · Hành động' },
             ].map((item, i) => (
               <FadeIn key={item.glyph} delay={0.1 + i * 0.12}>
                 <motion.div whileHover={{ y: -4 }} transition={{ duration: 0.1 }}
@@ -855,9 +863,9 @@ export default function HomePage() {
           <FadeIn delay={0.3}>
             <div className="mt-10 text-center">
               <p className="text-sm leading-relaxed" style={{ color: c.textSecond }}>
-                「命运不是人生的全部，加上地理位置和人念，才是。」
+                «Vận mệnh không phải là toàn bộ cuộc đời; cộng thêm vị trí địa lý và ý niệm con người mới là đủ.»
               </p>
-              <p className="mt-2 text-[10px] tracking-widest" style={{ color: c.tagText }}>— 倪海厦</p>
+              <p className="mt-2 text-[10px] tracking-widest" style={{ color: c.tagText }}>— Nghê Hải Hạ</p>
             </div>
           </FadeIn>
         </div>
@@ -876,11 +884,11 @@ export default function HomePage() {
               </div>
               <h2 className={`grad-text ${theme === 'dark' ? 'grad-text-dark' : 'grad-text-light'} font-bold mb-6 tracking-tight`}
                 style={{ fontSize: 'clamp(32px, 4vw, 48px)' }}>
-                倪海厦老师
+                Thầy Nghê Hải Hạ
               </h2>
               <p className="max-w-2xl mx-auto leading-relaxed text-sm" style={{ color: c.textSecond }}>
-                当代华人圈最具影响力的中医与术数大家之一<br />
-                美国汉唐中医学院创办人 ·「人纪」「天纪」两大教学体系传世
+                Một trong những bậc thầy Đông y và thuật số có ảnh hưởng lớn nhất trong cộng đồng người Hoa đương đại<br />
+                Người sáng lập Học viện Trung y Hán Đường tại Mỹ · Để lại hai hệ thống giảng dạy «Nhân Kỷ» và «Thiên Kỷ»
               </p>
             </div>
           </FadeIn>
@@ -890,13 +898,13 @@ export default function HomePage() {
               style={{ border: `1px solid ${c.niBorder}`, background: c.niBg, boxShadow: c.cardShadow }}>
               <div className="grid grid-cols-1 md:grid-cols-3 gap-4 mb-8">
                 {[
-                  { label: '生于', value: '1954年', sub: '台湾' },
-                  { label: '离世', value: '2012年', sub: '1月31日 · 享年58' },
-                  { label: '传承', value: '紫微斗数', sub: '经方中医 · 易经' },
+                  { label: 'Sinh năm', value: '1954', sub: 'Đài Loan' },
+                  { label: 'Mất năm', value: '2012', sub: '31/1 · hưởng thọ 58 tuổi' },
+                  { label: 'Truyền thừa', value: 'Tử Vi Đẩu Số', sub: 'Đông y Kinh phương · Kinh Dịch' },
                 ].map(item => (
                   <div key={item.label} className="text-center rounded-xl px-4 py-3"
                     style={{ border: `1px solid ${c.niDivider}`, background: 'rgba(255,255,255,0.02)' }}>
-                    <div className="text-[10px] tracking-[0.3em] mb-1" style={{ color: c.textFaint }}>{item.label}</div>
+                    <div className="text-[10px] tracking-[0.1em] mb-1" style={{ color: c.textFaint }}>{item.label}</div>
                     <div className="text-2xl font-semibold mb-0.5" style={{ color: c.goldSolid }}>{item.value}</div>
                     <div className="text-[11px]" style={{ color: c.textMuted }}>{item.sub}</div>
                   </div>
@@ -905,38 +913,38 @@ export default function HomePage() {
               <div className="h-px mb-8" style={{ background: c.niDivider }} />
               <div className="space-y-4 text-sm leading-relaxed max-w-3xl mx-auto" style={{ color: c.textSecond }}>
                 <p>
-                  <strong style={{ color: c.goldSolid }}>生平履历</strong>：
-                  倪海厦先生（1954–2012）出生于台湾，早年师承多位中医名家，专研经方派（《伤寒论》传承）。
-                  中年赴美行医，在美国创立<strong>汉唐中医学院</strong>，二十余年间系统传授中医与传统术数。
-                  2012 年 1 月 31 日因肝癌在台湾离世，享年 58 岁。
+                  <strong style={{ color: c.goldSolid }}>Tiểu sử</strong>:{' '}
+                  Ông Nghê Hải Hạ (1954–2012) sinh tại Đài Loan, thuở trẻ theo học nhiều danh y Đông y, chuyên nghiên cứu phái Kinh phương (truyền thừa «Thương Hàn Luận»).
+                  Tuổi trung niên sang Mỹ hành nghề y, sáng lập <strong>Học viện Trung y Hán Đường</strong> tại Mỹ, hơn hai mươi năm truyền dạy có hệ thống Đông y và thuật số truyền thống.
+                  Ngày 31/1/2012, ông qua đời tại Đài Loan vì ung thư gan, hưởng thọ 58 tuổi.
                 </p>
                 <p>
-                  <strong style={{ color: c.goldSolid }}>教学体系</strong>：
-                  倪师将毕生所学整理为两大公开教学系列。
-                  <strong>「人纪」</strong>涵盖《针灸大成》《神农本草经》《黄帝内经》《伤寒论》《金匮要略》——
-                  这是「人之纪」，奠定中医学习的完整路径；
-                  <strong>「天纪」</strong>涵盖紫微斗数与《易经》——这是「天之纪」，是术数研究的体系化成果。
-                  两者相合，是倪师留给后世最完整的传承。
+                  <strong style={{ color: c.goldSolid }}>Hệ thống giảng dạy</strong>:{' '}
+                  Thầy Nghê đúc kết sở học cả đời thành hai loạt bài giảng công khai.{' '}
+                  <strong>«Nhân Kỷ»</strong> gồm «Châm Cứu Đại Thành», «Thần Nông Bản Thảo Kinh», «Hoàng Đế Nội Kinh», «Thương Hàn Luận», «Kim Quỹ Yếu Lược» —
+                  đây là «kỷ của người», đặt nền cho con đường học Đông y hoàn chỉnh;{' '}
+                  <strong>«Thiên Kỷ»</strong> gồm Tử Vi Đẩu Số và «Kinh Dịch» — đây là «kỷ của trời», thành quả hệ thống hóa việc nghiên cứu thuật số.
+                  Hai phần hợp lại là di sản truyền thừa trọn vẹn nhất mà thầy Nghê để lại cho hậu thế.
                 </p>
                 <p>
-                  <strong style={{ color: c.goldSolid }}>紫微立场</strong>：
-                  倪师在紫微斗数上明确属<strong>南派三合派</strong>，主张「以命宫为本、以三方四正为用、以四化为纲」。
-                  他在《天纪》课程中明言：「<em>飞星（四化）飞来飞去太复杂，不搞这个，毕竟大道至简</em>」——
-                  这一立场将其与繁琐的飞星派清晰区分。
+                  <strong style={{ color: c.goldSolid }}>Lập trường Tử Vi</strong>:{' '}
+                  Về Tử Vi Đẩu Số, thầy Nghê thuộc rõ ràng <strong>phái Tam Hợp (Nam phái)</strong>, chủ trương «lấy cung Mệnh làm gốc, lấy tam phương tứ chính làm dụng, lấy Tứ hóa làm cương».
+                  Trong khóa «Thiên Kỷ», thầy nói rõ: «<em>Phi tinh (Tứ hóa) bay tới bay lui quá phức tạp, không làm cái đó, dù sao đại đạo chí giản</em>» —
+                  lập trường này phân biệt rõ ràng ông với phái Phi tinh rườm rà.
                 </p>
                 <p>
-                  <strong style={{ color: c.goldSolid }}>治学态度</strong>：
-                  倪师反对死记硬背口诀，强调「理解原理胜过背诵」「逻辑可复核胜过神秘玄学」。
-                  这种态度让紫微斗数从师徒密传的封闭体系，走向系统化、可验证、可学习的现代知识体系。
+                  <strong style={{ color: c.goldSolid }}>Thái độ học thuật</strong>:{' '}
+                  Thầy Nghê phản đối việc học thuộc lòng khẩu quyết một cách máy móc, nhấn mạnh «hiểu nguyên lý hơn học thuộc», «logic kiểm chứng được hơn huyền học thần bí».
+                  Thái độ ấy đưa Tử Vi Đẩu Số từ một hệ thống khép kín truyền riêng thầy trò trở thành một hệ thống tri thức hiện đại, có hệ thống, kiểm chứng được và học được.
                 </p>
                 <p>
-                  <strong style={{ color: c.goldSolid }}>当代影响</strong>：
-                  倪师的讲课视频在 B 站、YouTube 与各大平台广泛流传，是新一代命理与中医爱好者公认的入门必修。
-                  他不仅是紫微斗数的传承者，更是把传统命理与中医带入现代知识体系的关键人物之一。
+                  <strong style={{ color: c.goldSolid }}>Ảnh hưởng đương đại</strong>:{' '}
+                  Video bài giảng của thầy Nghê được lan truyền rộng rãi trên Bilibili, YouTube và nhiều nền tảng khác, được thế hệ mới yêu thích mệnh lý và Đông y công nhận là bài nhập môn bắt buộc.
+                  Ông không chỉ là người truyền thừa Tử Vi Đẩu Số mà còn là một trong những nhân vật then chốt đưa mệnh lý truyền thống và Đông y vào hệ thống tri thức hiện đại.
                 </p>
                 <p style={{ fontSize: '11px', color: c.textMuted, fontStyle: 'italic', marginTop: '12px' }}>
-                  本平台所有解读基于倪师《天纪》公开教学讲义、《紫微斗数全书》明版、传统三合派古籍整理而成，
-                  仅作文化与个人成长参考。倪师本人与本平台无任何商业关联。
+                  Mọi lời giải trên nền tảng này được biên soạn dựa trên giáo trình giảng dạy công khai «Thiên Kỷ» của thầy Nghê, bản thời Minh của «Tử Vi Đẩu Số Toàn Thư» và các cổ thư phái Tam Hợp truyền thống,
+                  chỉ mang tính tham khảo về văn hóa và phát triển bản thân. Bản thân thầy Nghê không có bất kỳ liên hệ thương mại nào với nền tảng này.
                 </p>
               </div>
             </div>
@@ -980,14 +988,14 @@ export default function HomePage() {
               </div>
               <h2 className={`grad-text ${theme === 'dark' ? 'grad-text-dark' : 'grad-text-light'} font-bold mb-4 tracking-tight`}
                 style={{ fontSize: 'clamp(26px, 3.5vw, 40px)' }}>
-                紫微合盘
+                Hợp số Tử Vi
               </h2>
               <p className="text-sm leading-relaxed mb-8 max-w-lg mx-auto" style={{ color: c.textSecond }}>
-                输入两个人的出生信息，AI 基于倪海厦体系分析夫妻宫互参、命宫兼容性与三方四正交互，<br className="hidden md:block" />
-                给出感情匹配度、合伙可行性与最佳相处建议。
+                Nhập thông tin ngày sinh của hai người, AI dựa trên hệ thống Nghê Hải Hạ phân tích tương tham cung Phu Thê, mức tương hợp cung Mệnh và tương tác tam phương tứ chính,<br className="hidden md:block" />{' '}
+                đưa ra mức độ hòa hợp tình cảm, tính khả thi khi hợp tác và lời khuyên chung sống tốt nhất.
               </p>
               <div className="flex justify-center gap-3 flex-wrap mb-6">
-                {['感情匹配度分析', '合伙创业评估', '亲子缘分解读', '婚前相性评估'].map(item => (
+                {['Phân tích hòa hợp tình cảm', 'Đánh giá hợp tác khởi nghiệp', 'Giải đoán duyên cha mẹ – con cái', 'Đánh giá tương hợp trước hôn nhân'].map(item => (
                   <span key={item} style={{
                     fontSize: '12px', padding: '5px 14px', borderRadius: '20px',
                     background: theme === 'dark' ? 'rgba(212,168,67,0.08)' : 'rgba(212,168,67,0.12)',
@@ -1008,7 +1016,7 @@ export default function HomePage() {
                   color: c.goldSolid,
                   cursor: 'pointer',
                 }}>
-                开始合盘分析
+                Bắt đầu phân tích hợp số
               </motion.button>
             </FadeIn>
           </div>
@@ -1018,46 +1026,58 @@ export default function HomePage() {
       {/* ══ 最终 CTA ══════════════════════════════════════ */}
       <section className="relative z-10 py-40 px-6 text-center" style={{ background: c.altSection }}>
         <FadeIn>
-          <p className="text-[10px] tracking-[0.6em] uppercase mb-6" style={{ color: c.tagText }}>开始你的命盘之旅</p>
+          <p className="text-[10px] tracking-[0.25em] uppercase mb-6" style={{ color: c.tagText }}>Bắt đầu hành trình lá số của bạn</p>
           <h2 className={`grad-text ${theme === 'dark' ? 'grad-text-dark' : 'grad-text-light'} font-bold mb-8 tracking-tight leading-tight`}
             style={{ fontSize: 'clamp(32px, 5vw, 60px)' }}>
-            你的紫微命盘<br />等你解读
+            Lá số Tử Vi của bạn<br />đang chờ được giải đoán
           </h2>
           <p className="text-sm mb-10 max-w-md mx-auto leading-relaxed" style={{ color: c.textSecond }}>
-            输入出生年月日时，在几秒内生成你的专属命盘<br />
-            再由 AI 按倪海厦体系为你深度解读
+            Nhập ngày giờ sinh, chỉ trong vài giây đã có lá số riêng của bạn<br />
+            rồi AI sẽ giải đoán chuyên sâu theo hệ thống Nghê Hải Hạ
           </p>
           <motion.button
             whileHover={{ scale: 1.03 }} whileTap={{ scale: 0.97 }}
             onClick={() => router.push('/chart')}
             className="px-14 py-4 font-semibold text-base tracking-widest rounded-full"
             style={{ background: c.ctaBg, color: c.ctaText }}>
-            免费起盘
+            Lập lá số miễn phí
           </motion.button>
           <div className="mt-4 flex flex-wrap gap-3 justify-center">
             <motion.a
               href="/knowledge"
               whileHover={{ scale: 1.02 }}
-              className="text-xs tracking-[0.2em] inline-flex items-center gap-2 px-4 py-2 rounded-full"
+              className="text-xs tracking-[0.05em] inline-flex items-center gap-2 px-4 py-2 rounded-full"
               style={{
                 color: c.goldSolid,
                 border: `1px solid ${c.goldLine}`,
                 background: 'transparent',
                 textDecoration: 'none',
               }}>
-              ✦ 紫微斗数知识库 →
+              ✦ Kho kiến thức Tử Vi Đẩu Số →
             </motion.a>
             <motion.a
               href="/library"
               whileHover={{ scale: 1.02 }}
-              className="text-xs tracking-[0.2em] inline-flex items-center gap-2 px-4 py-2 rounded-full"
+              className="text-xs tracking-[0.05em] inline-flex items-center gap-2 px-4 py-2 rounded-full"
               style={{
                 color: c.goldSolid,
                 border: `1px solid ${c.goldLine}`,
                 background: 'transparent',
                 textDecoration: 'none',
               }}>
-              📜 古籍原典库 →
+              📜 Thư viện cổ thư nguyên bản →
+            </motion.a>
+            <motion.a
+              href="/tuong"
+              whileHover={{ scale: 1.02 }}
+              className="text-xs tracking-[0.05em] inline-flex items-center gap-2 px-4 py-2 rounded-full"
+              style={{
+                color: c.goldSolid,
+                border: `1px solid ${c.goldLine}`,
+                background: 'transparent',
+                textDecoration: 'none',
+              }}>
+              👁 Xem tướng mặt &amp; chỉ tay bằng AI →
             </motion.a>
           </div>
         </FadeIn>
@@ -1069,9 +1089,9 @@ export default function HomePage() {
 
         {/* 4 板块导航占位（已上线 + 即将开放）*/}
         <div className="max-w-4xl mx-auto mb-8">
-          <div className="text-[9px] tracking-[0.3em] text-center mb-4 uppercase"
+          <div className="text-[9px] tracking-[0.12em] text-center mb-4 uppercase"
             style={{ color: c.textMuted, opacity: 0.6 }}>
-            倪师方法论 · 学术体系
+            Phương pháp luận của thầy Nghê · Hệ thống học thuật
           </div>
           <div className="grid grid-cols-2 sm:grid-cols-4 gap-3 sm:gap-4">
             {SECTIONS.map(s => {
@@ -1090,13 +1110,13 @@ export default function HomePage() {
                     textDecoration: 'none',
                   }}
                 >
-                  <div className="text-base font-semibold mb-0.5 tracking-[0.1em]"
+                  <div className="text-base font-semibold mb-0.5 tracking-[0.03em]"
                     style={{ color: ready ? c.goldSolid : c.textMuted }}>
                     {s.name}
                   </div>
                   <div className="text-[9px] tracking-wider"
                     style={{ color: ready ? '#10b981' : c.textMuted }}>
-                    {ready ? '✓ 已上线' : `${s.when} 开放`}
+                    {ready ? '✓ Đã ra mắt' : `Mở vào ${s.when.toLowerCase()}`}
                   </div>
                 </a>
               );
@@ -1106,17 +1126,17 @@ export default function HomePage() {
 
         <div className="text-center">
           <p className="text-[10px] tracking-wider mb-3" style={{ color: c.footerText }}>
-            紫微命盘 · 基于倪海厦正宗体系 · 仅供参考，命运掌握在自己手中
+            Lá số Tử Vi · Theo hệ thống chính tông Nghê Hải Hạ · Chỉ để tham khảo, vận mệnh nằm trong tay bạn
           </p>
           <p className="text-[10px] tracking-wider mb-3 max-w-2xl mx-auto leading-relaxed"
             style={{ color: c.footerText, opacity: 0.85 }}>
-            本平台基于中国传统文化研究，仅提供学习参考。<br className="sm:hidden" />
-            不构成任何医疗、投资、法律或重大决策建议。
+            Nền tảng này dựa trên nghiên cứu văn hóa truyền thống Trung Hoa, chỉ cung cấp tài liệu tham khảo để học tập.<br className="sm:hidden" />{' '}
+            Không cấu thành bất kỳ lời khuyên y tế, đầu tư, pháp lý hay quyết định quan trọng nào.
           </p>
           <p className="text-[10px] tracking-wider" style={{ color: c.footerText }}>
-            <a href="/terms" style={{ color: c.footerText, textDecoration: 'underline' }}>服务条款</a>
+            <a href="/terms" style={{ color: c.footerText, textDecoration: 'underline' }}>Điều khoản dịch vụ</a>
             {' · '}
-            <a href="/privacy" style={{ color: c.footerText, textDecoration: 'underline' }}>隐私政策</a>
+            <a href="/privacy" style={{ color: c.footerText, textDecoration: 'underline' }}>Chính sách quyền riêng tư</a>
           </p>
         </div>
       </footer>

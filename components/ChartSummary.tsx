@@ -1,7 +1,7 @@
 'use client';
 import { motion } from 'framer-motion';
 import type { ZiweiChart } from '@/lib/ziwei/types';
-import { BRANCHES, STEMS } from '@/lib/ziwei/constants';
+import { BRANCHES_VI, term, tx, starName, palaceName, sihuaName, ganzhi, lunarDateVi } from '@/lib/i18n/vi';
 import { detectPatterns, getMingGongSummary } from '@/lib/ziwei/patterns';
 
 interface ChartSummaryProps {
@@ -14,6 +14,24 @@ const PatternLevelStyle = {
   neutral: { dot: 'bg-slate-400', label: 'text-slate-400', badge: 'text-slate-400 bg-slate-500/10 border-slate-500/20' },
   caution: { dot: 'bg-orange-500', label: 'text-orange-500', badge: 'text-orange-500 bg-orange-500/10 border-orange-500/25' },
 };
+
+/** Hiển thị tiếng Việt cho từ khóa tính cách / tính chất sao mà getMingGongSummary trả về (khóa Hán). */
+const KEYWORD_VI: Record<string, string> = {
+  尊贵: 'Tôn quý', 独立: 'Độc lập', 领导: 'Lãnh đạo', 智慧: 'Trí tuệ', 机变: 'Linh hoạt', 善谋: 'Giỏi mưu tính',
+  阳刚: 'Dương cương', 官贵: 'Quan quý', 慷慨: 'Hào phóng', 财富: 'Giàu có', 刚毅: 'Cương nghị', 果断: 'Quyết đoán',
+  温和: 'Ôn hòa', 享福: 'Hưởng phúc', 随缘: 'Tùy duyên', 才艺: 'Tài nghệ', 桃花: 'Đào hoa', 多变: 'Hay biến đổi',
+  财库: 'Kho tài', 稳重: 'Chín chắn', 保守: 'Thận trọng', 柔美: 'Dịu dàng', 细腻: 'Tinh tế', 欲望: 'Ham muốn',
+  多才: 'Đa tài', 善辩: 'Giỏi biện luận', 多思: 'Suy nghĩ sâu', 口才: 'Có tài ăn nói', 辅佐: 'Phò tá', 行政: 'Hành chính',
+  稳健: 'Vững vàng', 荫护: 'Che chở', 医药: 'Y dược', 长辈: 'Bề trên', 将星: 'Tướng tinh', 果决: 'Quả quyết',
+  孤克: 'Cô khắc', 开创: 'Khai sáng', 变动: 'Biến động', 破旧: 'Phá cũ',
+};
+const NATURE_VI: Record<string, string> = {
+  帝王星: 'Đế tinh', 智慧星: 'Sao trí tuệ', 贵人星: 'Sao quý nhân', 财帛星: 'Sao tài bạch', 福德星: 'Sao phúc đức',
+  桃花星: 'Sao đào hoa', 财库星: 'Sao kho tài', 财富星: 'Sao tài phú', 是非星: 'Sao thị phi', 印绶星: 'Sao ấn thụ',
+  荫庇星: 'Sao ấm tý', 将帅星: 'Sao tướng soái', 变动星: 'Sao biến động', 空宫: 'Vô chính diệu',
+};
+/** Tên cung trong engine có hậu tố 宫 (兄弟宫…); bỏ đi để tra bảng Hán-Việt. */
+const palaceVi = (zh: string) => palaceName(zh.replace(/宫$/, ''));
 
 export default function ChartSummary({ chart }: ChartSummaryProps) {
   const patterns = detectPatterns(chart);
@@ -47,29 +65,29 @@ export default function ChartSummary({ chart }: ChartSummaryProps) {
       <div className="card-glass rounded-xl p-5">
         <div className="text-[10px] tracking-widest mb-4 flex items-center gap-2" style={{ color: 'var(--t-faint)' }}>
           <span style={{ color: 'var(--t-gold)', opacity: 0.6 }}>✦</span>
-          命格总览
+          Tổng quan lá số
         </div>
 
         <div className="flex flex-wrap items-start gap-4">
           <div>
-            <div className="text-[9px] mb-1.5" style={{ color: 'var(--t-faint)', opacity: 0.85 }}>命宫主星</div>
-            <div className="flex items-center gap-1">
+            <div className="text-[9px] mb-1.5" style={{ color: 'var(--t-faint)', opacity: 0.85 }}>Chính tinh cung Mệnh</div>
+            <div className="flex flex-wrap items-center gap-x-2">
               {mingStars.length > 0 ? (
                 mingStars.map(s => (
-                  <span key={s} className="font-bold text-lg" style={{ color: 'var(--t-gold)' }}>{s}</span>
+                  <span key={s} className="font-bold text-lg" style={{ color: 'var(--t-gold)' }}>{starName(s)}</span>
                 ))
               ) : (
-                <span className="text-sm" style={{ color: 'var(--t-faint)' }}>空宫</span>
+                <span className="text-sm" style={{ color: 'var(--t-faint)' }}>Vô chính diệu</span>
               )}
             </div>
             {nature && (
-              <div className="text-[10px] mt-1" style={{ color: 'var(--t-gold)', opacity: 0.5 }}>{nature}</div>
+              <div className="text-[10px] mt-1" style={{ color: 'var(--t-gold)', opacity: 0.5 }}>{NATURE_VI[nature] ?? nature}</div>
             )}
           </div>
 
           {keywords.length > 0 && (
             <div>
-              <div className="text-[9px] mb-1.5" style={{ color: 'var(--t-faint)', opacity: 0.85 }}>性格特质</div>
+              <div className="text-[9px] mb-1.5" style={{ color: 'var(--t-faint)', opacity: 0.85 }}>Đặc điểm tính cách</div>
               <div className="flex flex-wrap gap-1.5">
                 {keywords.map(k => (
                   <span key={k} className="text-[10px] px-2 py-0.5 rounded-full"
@@ -78,7 +96,7 @@ export default function ChartSummary({ chart }: ChartSummaryProps) {
                       background: 'rgba(212,168,67,0.08)',
                       border: '1px solid rgba(212,168,67,0.15)',
                     }}>
-                    {k}
+                    {KEYWORD_VI[k] ?? k}
                   </span>
                 ))}
               </div>
@@ -86,11 +104,11 @@ export default function ChartSummary({ chart }: ChartSummaryProps) {
           )}
 
           <div className="ml-auto text-right">
-            <div className="text-[9px] mb-1" style={{ color: 'var(--t-faint)', opacity: 0.85 }}>五行局 · 当前大限</div>
-            <div className="text-[11px]" style={{ color: 'var(--t-text2)' }}>{chart.wuxingJuName}</div>
+            <div className="text-[9px] mb-1" style={{ color: 'var(--t-faint)', opacity: 0.85 }}>Cục · Đại hạn hiện tại</div>
+            <div className="text-[11px]" style={{ color: 'var(--t-text2)' }}>{term(chart.wuxingJuName)}</div>
             {currentDx && (
               <div className="text-[11px] text-purple-500 mt-0.5">
-                {currentDx.startAge}~{currentDx.endAge}岁 · {currentDx.palaceName}
+                {currentDx.startAge}–{currentDx.endAge} tuổi · cung {palaceVi(currentDx.palaceName)}
               </div>
             )}
           </div>
@@ -98,13 +116,24 @@ export default function ChartSummary({ chart }: ChartSummaryProps) {
 
         <div className="mt-4 pt-3 flex flex-wrap gap-x-4 gap-y-1 text-[10px]"
           style={{ borderTop: '1px solid var(--t-border)', color: 'var(--t-faint)' }}>
-          <span>公历 {chart.birthInfo.year}-{chart.birthInfo.month}-{chart.birthInfo.day}</span>
+          <span>Dương lịch {chart.birthInfo.day}/{chart.birthInfo.month}/{chart.birthInfo.year}</span>
           <span>
-            农历 {chart.lunarInfo.lunarYear}年{chart.lunarInfo.isLeapMonth ? '闰' : ''}
-            {chart.lunarInfo.lunarMonth}月{chart.lunarInfo.lunarDay}日
+            Âm lịch {lunarDateVi(chart.lunarInfo.lunarMonth, chart.lunarInfo.lunarDay, chart.lunarInfo.isLeapMonth)}
+            {' '}năm {ganzhi(chart.lunarInfo.yearStem, chart.lunarInfo.yearBranch)}
           </span>
-          <span>{STEMS[chart.lunarInfo.yearStem]}{BRANCHES[chart.lunarInfo.yearBranch]}年 · {BRANCHES[chart.birthInfo.hour]}时</span>
-          <span>命宫{BRANCHES[chart.mingGongBranch]} · 身宫{BRANCHES[chart.shenGongBranch]}</span>
+          <span>giờ {BRANCHES_VI[chart.birthInfo.hour]}</span>
+          {chart.lunarInfo.fourPillars && (
+            <span>Tứ trụ {chart.lunarInfo.fourPillars.map(p => term(p)).join(' · ')}</span>
+          )}
+          {chart.yinYangGender && <span>{term(chart.yinYangGender)}</span>}
+          <span>Cung Mệnh tại {BRANCHES_VI[chart.mingGongBranch]} · Cung Thân tại {BRANCHES_VI[chart.shenGongBranch]}</span>
+          {(chart.mingZhu || chart.shenZhu) && (
+            <span>
+              {chart.mingZhu && <>Mệnh chủ {starName(chart.mingZhu)}</>}
+              {chart.mingZhu && chart.shenZhu && ' · '}
+              {chart.shenZhu && <>Thân chủ {starName(chart.shenZhu)}</>}
+            </span>
+          )}
         </div>
       </div>
       </motion.div>
@@ -119,7 +148,7 @@ export default function ChartSummary({ chart }: ChartSummaryProps) {
         <div className="card-glass rounded-xl p-4">
           <div className="text-[10px] tracking-widest mb-3 flex items-center gap-2" style={{ color: 'var(--t-faint)' }}>
             <span style={{ color: 'var(--t-gold)', opacity: 0.6 }}>◆</span>
-            本命四化
+            Tứ hóa bản mệnh
           </div>
           <div className="grid grid-cols-2 gap-2">
             {siHuaSummary.map(({ name, siHua, palaceName }) => {
@@ -135,10 +164,10 @@ export default function ChartSummary({ chart }: ChartSummaryProps) {
                   className="flex items-center justify-between px-3 py-2 rounded-lg text-[10px]"
                   style={{ background: c.bg, border: `1px solid ${c.border}`, color: c.text }}
                 >
-                  <span className="font-medium">{name}</span>
+                  <span className="font-medium">{starName(name)}</span>
                   <div className="flex items-center gap-1.5 text-right">
-                    <span style={{ opacity: 0.6 }} className="text-[9px]">{palaceName.replace('宫', '')}</span>
-                    <span className="font-bold">化{siHua}</span>
+                    <span style={{ opacity: 0.6 }} className="text-[9px]">{palaceVi(palaceName)}</span>
+                    <span className="font-bold whitespace-nowrap">Hóa {sihuaName(siHua)}</span>
                   </div>
                 </div>
               );
@@ -158,8 +187,11 @@ export default function ChartSummary({ chart }: ChartSummaryProps) {
         <div className="card-glass rounded-xl p-4">
           <div className="text-[10px] tracking-widest mb-3 flex items-center gap-2" style={{ color: 'var(--t-faint)' }}>
             <span style={{ color: 'var(--t-gold)', opacity: 0.6 }}>◉</span>
-            格局识别
-            <span className="text-[9px] ml-auto" style={{ color: 'var(--t-faint)', opacity: 0.75 }}>{patterns.length}个格局</span>
+            Nhận diện cách cục
+            <span className="text-[9px] ml-auto" style={{ color: 'var(--t-faint)', opacity: 0.75 }}>{patterns.length} cách cục</span>
+          </div>
+          <div className="text-[9px] -mt-2 mb-2 italic" style={{ color: 'var(--t-faint)', opacity: 0.6 }}>
+            (Diễn giải và điều kiện trích kinh điển, giữ nguyên Hán văn)
           </div>
           <div className="space-y-2">
             {patterns.map((p, i) => {
@@ -174,11 +206,11 @@ export default function ChartSummary({ chart }: ChartSummaryProps) {
                 >
                   <div className="flex items-center gap-2 mb-1.5">
                     <div className={`w-1.5 h-1.5 rounded-full flex-shrink-0 ${st.dot}`} />
-                    <span className={`text-[11px] font-medium ${st.label}`}>{p.name}</span>
-                    <div className="flex gap-1 ml-auto">
+                    <span className={`text-[11px] font-medium ${st.label}`} title={p.name}>{tx(p.name)}</span>
+                    <div className="flex flex-wrap justify-end gap-1 ml-auto">
                       {p.palaces.slice(0, 2).map(pa => (
-                        <span key={pa} className={`text-[8px] px-1.5 py-px rounded-full border ${st.badge}`}>
-                          {pa.replace('宫', '')}
+                        <span key={pa} className={`text-[8px] px-1.5 py-px rounded-full border whitespace-nowrap ${st.badge}`}>
+                          {palaceVi(pa)}
                         </span>
                       ))}
                     </div>
@@ -191,21 +223,21 @@ export default function ChartSummary({ chart }: ChartSummaryProps) {
                     <div className="mt-2 pl-3.5 space-y-0.5">
                       {p.conditions.required.length > 0 && (
                         <div className="text-[9px] leading-relaxed" style={{ color: 'var(--t-text2)', opacity: 0.85 }}>
-                          <span className="font-medium" style={{ color: 'var(--t-gold)' }}>必须</span>
+                          <span className="font-medium" style={{ color: 'var(--t-gold)' }}>Điều kiện</span>
                           <span style={{ opacity: 0.6 }}> · </span>
                           {p.conditions.required.join('、')}
                         </div>
                       )}
                       {p.conditions.bonus && p.conditions.bonus.length > 0 && (
                         <div className="text-[9px] leading-relaxed" style={{ color: 'var(--t-text2)', opacity: 0.85 }}>
-                          <span className="font-medium text-emerald-500">加分</span>
+                          <span className="font-medium text-emerald-500">Cộng điểm</span>
                           <span style={{ opacity: 0.6 }}> · </span>
                           {p.conditions.bonus.join('、')}
                         </div>
                       )}
                       {p.conditions.breaking && p.conditions.breaking.length > 0 && (
                         <div className="text-[9px] leading-relaxed" style={{ color: 'var(--t-text2)', opacity: 0.85 }}>
-                          <span className="font-medium text-orange-500">破格</span>
+                          <span className="font-medium text-orange-500">Phá cách</span>
                           <span style={{ opacity: 0.6 }}> · </span>
                           {p.conditions.breaking.join('、')}
                         </div>
@@ -215,7 +247,7 @@ export default function ChartSummary({ chart }: ChartSummaryProps) {
 
                   {p.source && (
                     <div className="text-[9px] mt-1.5 pl-3.5" style={{ color: 'var(--t-faint)', opacity: 0.5 }}>
-                      出处 · {p.source}
+                      Xuất xứ · {p.source}
                     </div>
                   )}
                 </motion.div>
@@ -235,7 +267,7 @@ export default function ChartSummary({ chart }: ChartSummaryProps) {
       <div className="card-glass rounded-xl p-4">
         <div className="text-[10px] tracking-widest mb-3 flex items-center gap-2" style={{ color: 'var(--t-faint)' }}>
           <span className="text-purple-500/60">◎</span>
-          大限运程
+          Các đại hạn
         </div>
         <div className="grid grid-cols-3 gap-2">
           {chart.daXians.slice(0, 9).map((dx, i) => {
@@ -253,7 +285,7 @@ export default function ChartSummary({ chart }: ChartSummaryProps) {
                 }}
               >
                 <div className="font-mono tabular-nums">{dx.startAge}~{dx.endAge}</div>
-                <div className="text-[9px] mt-0.5" style={{ opacity: 0.7 }}>{dx.palaceName.replace('宫', '')}</div>
+                <div className="text-[9px] mt-0.5" style={{ opacity: 0.7 }}>{palaceVi(dx.palaceName)}</div>
               </div>
             );
           })}

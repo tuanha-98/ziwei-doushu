@@ -7,31 +7,59 @@ import { generateChart as buildChart } from '@/lib/ziwei/algorithm';
 import type { BirthInfo, ZiweiChart } from '@/lib/ziwei/types';
 import { useTheme } from '@/components/ThemeProvider';
 
-// ─── AiContent 渲染器（与 InsightPanel 一致）────────────────
+// ─── AiContent 渲染器（与 InsightPanel 一致；兼容中文/越南文标题与标点）────────────────
+function renderInline(text: string) {
+  return text.split(/\*\*(.+?)\*\*/).map((part, j) =>
+    j % 2 === 0
+      ? part
+      : <strong key={j} style={{ fontWeight: 500, color: 'var(--tx-0)' }}>{part}</strong>
+  );
+}
+
+/** Nhận diện dòng tiêu đề mục: **【Tiêu đề】**, **[Tiêu đề]**, ## Tiêu đề, hoặc cả dòng in đậm **Tiêu đề:** */
+function matchHeading(line: string): string | null {
+  const t = line.trim();
+  const m =
+    t.match(/^\*\*【(.+?)】\*\*[:：]?$/) ||
+    t.match(/^【(.+?)】[:：]?$/) ||
+    t.match(/^\*\*\[(.+?)\]\*\*[:：]?$/) ||
+    t.match(/^#{1,4}\s+(.+?)\s*#*$/) ||
+    t.match(/^\*\*([^*]+?)\*\*[:：]?$/);
+  if (!m) return null;
+  return m[1].replace(/^\*\*|\*\*$/g, '').replace(/^【|】$/g, '').replace(/[:：]$/, '').trim();
+}
+
 function AiContent({ text, streaming }: { text: string; streaming?: boolean }) {
   const lines = text.split('\n');
   return (
     <div style={{ display: 'flex', flexDirection: 'column', gap: '4px' }}>
       {lines.map((line, i) => {
-        const sectionMatch = line.match(/^\*\*【(.+?)】\*\*$/);
-        if (sectionMatch) {
+        const heading = matchHeading(line);
+        if (heading) {
           return (
             <div key={i} style={{ paddingTop: i === 0 ? 0 : '14px', paddingBottom: '4px' }}>
               <span style={{ fontSize: '12px', fontWeight: 600, color: 'var(--ac)', letterSpacing: '0.04em' }}>
-                【{sectionMatch[1]}】
+                {heading}
               </span>
             </div>
           );
         }
         if (line.trim() === '') return <div key={i} style={{ height: '4px' }} />;
-        const parts = line.split(/\*\*(.+?)\*\*/);
+        if (/^\s*(-{3,}|\*{3,}|_{3,})\s*$/.test(line)) {
+          return <div key={i} style={{ height: '1px', background: 'var(--bdr)', margin: '8px 0' }} />;
+        }
+        const bullet = line.match(/^\s*[-*•·]\s+(.*)$/);
+        if (bullet) {
+          return (
+            <div key={i} style={{ display: 'flex', gap: '8px', fontSize: '13px', lineHeight: 1.75, color: 'var(--tx-2)', paddingLeft: '4px' }}>
+              <span style={{ color: 'var(--ac)', opacity: 0.6 }}>•</span>
+              <span style={{ flex: 1 }}>{renderInline(bullet[1])}</span>
+            </div>
+          );
+        }
         return (
           <div key={i} style={{ fontSize: '13px', lineHeight: 1.75, color: 'var(--tx-2)' }}>
-            {parts.map((part, j) =>
-              j % 2 === 0
-                ? part
-                : <strong key={j} style={{ fontWeight: 500, color: 'var(--tx-0)' }}>{part}</strong>
-            )}
+            {renderInline(line)}
           </div>
         );
       })}
@@ -46,6 +74,14 @@ function AiContent({ text, streaming }: { text: string; streaming?: boolean }) {
     </div>
   );
 }
+
+type AnalysisErrorKind = 'missing-api' | 'missing-key' | 'other';
+
+const ERROR_TEXT: Record<AnalysisErrorKind, string> = {
+  'missing-api': 'Không tìm thấy API xem hợp số (/api/heming). Bạn vẫn có thể xem riêng lá số của từng người ở trang Lập lá số (/chart).',
+  'missing-key': 'AI chưa được cấu hình. Hãy đặt ANTHROPIC_API_KEY trong file .env.local rồi khởi động lại server.',
+  other: 'Phân tích thất bại, vui lòng thử lại sau.',
+};
 
 export default function HemingPage() {
   const router = useRouter();
@@ -63,9 +99,8 @@ export default function HemingPage() {
   const [analysis, setAnalysis] = useState('');
   const [analyzing, setAnalyzing] = useState(false);
   const [question, setQuestion] = useState('');
-  const [analysisError, setAnalysisError] = useState(false);
-  // 开源版不含 /api/heming：接口 404 时单独说明，而不是让用户反复重试
-  const [apiMissing, setApiMissing] = useState(false);
+  // null = không lỗi; 404 → thiếu API, 503 → chưa cấu hình ANTHROPIC_API_KEY
+  const [analysisError, setAnalysisError] = useState<AnalysisErrorKind | null>(null);
   const [formError, setFormError] = useState<string | null>(null);
   const analysisRef = useRef<HTMLDivElement>(null);
 
@@ -87,12 +122,12 @@ export default function HemingPage() {
   const runAnalysis = useCallback(async (q?: string) => {
     setFormError(null);
     if (!isFormReady(formA) || !isFormReady(formB)) {
-      setFormError('请先填写双方完整出生信息');
+      setFormError('Vui lòng điền đầy đủ thông tin ngày giờ sinh của cả hai người');
       return;
     }
     setAnalyzing(true);
     setAnalysis('');
-    setAnalysisError(false);
+    setAnalysisError(null);
 
     try {
       // 每次按当前表单起盘，避免编辑出生信息后复用旧盘。
@@ -101,7 +136,7 @@ export default function HemingPage() {
         generateChart(formToBirthInfo(formB!)),
       ]);
       if (!cA || !cB) {
-        setAnalysisError(true);
+        setAnalysisError('other');
         setAnalyzing(false);
         return;
       }
@@ -113,15 +148,17 @@ export default function HemingPage() {
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ chartA: cA, chartB: cB, question: q ?? undefined }),
       });
-      if (res.status === 404) { setApiMissing(true); throw new Error('api-missing'); }
-      if (!res.ok || !res.body) throw new Error();
+      if (res.status === 404) throw new Error('missing-api');
+      if (res.status === 503) throw new Error('missing-key');
+      if (!res.ok || !res.body) throw new Error('other');
 
       const reader = res.body.getReader();
       const decoder = new TextDecoder();
       let text = '';
       let pendingLine = '';
+      let finished = false;
 
-      while (true) {
+      while (!finished) {
         const { done, value } = await reader.read();
         if (done) break;
         pendingLine += decoder.decode(value, { stream: true });
@@ -131,7 +168,7 @@ export default function HemingPage() {
           const line = rawLine.endsWith('\r') ? rawLine.slice(0, -1) : rawLine;
           if (!line.startsWith('data: ')) continue;
           const data = line.slice(6);
-          if (data === '[DONE]') break;
+          if (data === '[DONE]') { finished = true; break; }
           try {
             const delta = JSON.parse(data).delta?.text ?? '';
             text += delta;
@@ -139,10 +176,14 @@ export default function HemingPage() {
           } catch { /* skip */ }
         }
       }
+      if (finished) reader.cancel().catch(() => {});
+      if (!text) throw new Error('other');
       // scroll to analysis
       setTimeout(() => analysisRef.current?.scrollIntoView({ behavior: 'smooth', block: 'start' }), 100);
-    } catch {
-      setAnalysisError(true);
+    } catch (e) {
+      const kind: AnalysisErrorKind =
+        e instanceof Error && (e.message === 'missing-api' || e.message === 'missing-key') ? e.message : 'other';
+      setAnalysisError(kind);
     } finally {
       setAnalyzing(false);
     }
@@ -178,12 +219,12 @@ export default function HemingPage() {
           }}
         >
           <span style={{ fontSize: '16px' }}>‹</span>
-          <span>返回</span>
+          <span>Quay lại</span>
         </button>
         <div style={{ width: '1px', height: '20px', background: 'var(--bdr-med)' }} />
-        <span style={{ fontSize: '12px', color: 'var(--ac)', letterSpacing: '0.2em' }}>合盘分析</span>
+        <span style={{ fontSize: '12px', color: 'var(--ac)', letterSpacing: '0.2em' }}>Xem hợp số</span>
         <div style={{ flex: 1 }} />
-        <span style={{ fontSize: '11px', color: 'var(--tx-3)' }}>感情 · 合伙 · 亲子 · 朋友</span>
+        <span style={{ fontSize: '11px', color: 'var(--tx-3)' }}>Tình cảm · Hợp tác · Cha mẹ – con cái · Bạn bè</span>
       </header>
 
       {/* 主体 */}
@@ -193,10 +234,10 @@ export default function HemingPage() {
         <div style={{ textAlign: 'center', marginBottom: '36px' }}>
           <div style={{ fontSize: '28px', color: 'var(--ac)', opacity: 0.15, marginBottom: '12px' }}>☯</div>
           <h1 style={{ fontSize: '22px', fontWeight: 600, letterSpacing: '0.15em', color: 'var(--tx-0)', marginBottom: '8px' }}>
-            紫微合盘
+            Hợp số Tử Vi
           </h1>
           <p style={{ fontSize: '13px', color: 'var(--tx-3)', lineHeight: 1.6 }}>
-            输入两个人的出生信息，AI 基于倪海厦体系分析双方命盘的缘分匹配度、感情走向与相处建议
+            Nhập thông tin ngày giờ sinh của hai người, AI dựa trên hệ thống Nghê Hải Hạ phân tích mức độ hợp duyên, xu hướng tình cảm và lời khuyên khi chung sống giữa hai lá số
           </p>
         </div>
 
@@ -205,7 +246,7 @@ export default function HemingPage() {
           className="heming-grid">
           {/* 甲方 */}
           <div style={cardStyle}>
-            <span style={labelStyle}>甲方 — A</span>
+            <span style={labelStyle}>Người thứ nhất — A</span>
             <BirthForm
               hideSubmit
               onSubmit={() => {}}
@@ -215,7 +256,7 @@ export default function HemingPage() {
 
           {/* 乙方 */}
           <div style={cardStyle}>
-            <span style={labelStyle}>乙方 — B</span>
+            <span style={labelStyle}>Người thứ hai — B</span>
             <BirthForm
               hideSubmit
               onSubmit={() => {}}
@@ -236,15 +277,15 @@ export default function HemingPage() {
           {/* 区块标题 */}
           <div style={{ display: 'flex', alignItems: 'center', gap: '10px', marginBottom: (analysis || analyzing) ? '20px' : '24px' }}>
             <span style={{ color: 'var(--ac)', opacity: 0.6 }}>◉</span>
-            <span style={{ fontSize: '11px', letterSpacing: '0.3em', color: 'var(--tx-3)' }}>合盘分析 · HEMING</span>
+            <span style={{ fontSize: '11px', letterSpacing: '0.3em', color: 'var(--tx-3)' }}>Xem hợp số · HEMING</span>
           </div>
 
           {/* 状态分支 */}
           {!analysis && !analyzing && (
             <div style={{ textAlign: 'center', padding: '32px 0' }}>
               <div style={{ fontSize: '13px', color: 'var(--tx-3)', marginBottom: '24px', lineHeight: 1.7 }}>
-                填好双方出生信息后，点击下方按钮<br />
-                AI 将基于倪海厦体系深度分析两人缘分匹配度
+                Sau khi điền thông tin sinh của cả hai, hãy bấm nút bên dưới<br />
+                AI sẽ phân tích sâu mức độ hợp duyên của hai người theo hệ thống Nghê Hải Hạ
               </div>
               <button
                 onClick={() => runAnalysis()}
@@ -259,7 +300,7 @@ export default function HemingPage() {
                 onMouseEnter={e => { (e.currentTarget as HTMLElement).style.transform = 'translateY(-1px)'; }}
                 onMouseLeave={e => { (e.currentTarget as HTMLElement).style.transform = 'translateY(0)'; }}
               >
-                开始合盘分析
+                Bắt đầu xem hợp số
               </button>
               {formError && (
                 <div style={{ marginTop: '20px', fontSize: '13px', color: '#dc2626' }}>
@@ -276,7 +317,7 @@ export default function HemingPage() {
                 border: '2px solid var(--bdr-med)', borderTopColor: 'var(--ac)',
                 borderRadius: '50%', animation: 'spin 0.8s linear infinite',
               }} />
-              正在对比双方命盘…
+              Đang đối chiếu lá số của hai người…
             </div>
           )}
 
@@ -284,9 +325,7 @@ export default function HemingPage() {
 
           {analysisError && (
             <div style={{ padding: '12px 16px', borderRadius: '10px', border: '1px solid var(--bdr)', background: 'var(--bg-card)', fontSize: '13px', color: 'var(--tx-2)', marginTop: '12px' }}>
-              {apiMissing
-                ? '开源版不含合盘 AI 分析接口（/api/heming），需要你自己实现后才能用。两人的命盘可以分别到「排盘」页（/chart）查看。'
-                : '分析暂时不可用，请重试。'}
+              {ERROR_TEXT[analysisError]}
             </div>
           )}
         </div>
@@ -295,17 +334,17 @@ export default function HemingPage() {
         {analysis && (
           <div style={{ display: 'flex', flexDirection: 'column', gap: '10px', marginTop: '16px' }}>
             <div style={{ fontSize: '11px', letterSpacing: '0.2em', color: 'var(--tx-3)', marginBottom: '4px' }}>
-              针对此次合盘继续追问
+              Hỏi thêm về lần xem hợp số này
             </div>
 
             {/* 快捷问题 */}
             <div style={{ display: 'flex', gap: '8px', flexWrap: 'wrap' }}>
               {[
-                '感情匹配度如何？',
-                '适合合伙创业吗？',
-                '两人结婚是否合适？',
-                '哪方面最容易产生矛盾？',
-                '财运是否互补？',
+                'Mức độ hợp nhau về tình cảm thế nào?',
+                'Có hợp để cùng khởi nghiệp không?',
+                'Hai người kết hôn có hợp không?',
+                'Dễ nảy sinh mâu thuẫn ở mặt nào nhất?',
+                'Tài vận có bổ trợ cho nhau không?',
               ].map(q => (
                 <button
                   key={q}
@@ -335,7 +374,8 @@ export default function HemingPage() {
                 value={question}
                 onChange={e => setQuestion(e.target.value)}
                 onKeyDown={e => { if (e.key === 'Enter' && !analyzing) runAnalysis(question || undefined); }}
-                placeholder="继续追问，如：哪几年是两人感情关键期？"
+                placeholder="Hỏi tiếp, ví dụ: Những năm nào là giai đoạn then chốt của tình cảm hai người?"
+                aria-label="Câu hỏi tiếp theo"
                 disabled={analyzing}
                 className="input-base"
                 style={{ fontSize: '13px', flex: 1 }}
@@ -352,7 +392,7 @@ export default function HemingPage() {
                   transition: 'all 0.15s', whiteSpace: 'nowrap',
                 }}
               >
-                {analyzing ? '分析中…' : '继续追问'}
+                {analyzing ? 'Đang phân tích…' : 'Hỏi tiếp'}
               </button>
             </div>
           </div>
